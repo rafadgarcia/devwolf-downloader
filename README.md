@@ -1,76 +1,93 @@
-# Devwolf Downloader (`com.devwolf.downloader`)
+<div align="center">
+  <img src="frontend/public/icons/icon-192.png" width="128" height="128" alt="Ícone do Devwolf Downloader" />
+  <h1>Devwolf Downloader</h1>
+  <p><strong>Do link à galeria, direto no Android.</strong></p>
+  <p>Aplicativo da <a href="https://devwolf.com.br">DevWolf</a> para salvar vídeos, fotos e áudios no dispositivo.</p>
+  <img alt="Android" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" />
+  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white" />
+  <img alt="Capacitor" src="https://img.shields.io/badge/Capacitor-119EFF?style=flat-square&logo=capacitor&logoColor=white" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" />
+  <p><a href="https://github.com/rafadgarcia/devwolf-downloader/releases">Baixar APK</a> · <a href="#como-funciona">Como funciona</a> · <a href="#desenvolvimento">Desenvolvimento</a></p>
+</div>
 
-**Copiou. Abriu. Baixou.**
+## Instalação
 
-O **Devwolf Downloader** é um aplicativo Android nativo e 100% local (Capacitor + motor Kotlin + `yt-dlp` + `FFmpeg`) para baixar vídeos, fotos, áudios e carrosséis públicos autorizados de **Instagram**, **Threads**, **YouTube / Shorts**, **TikTok**, **Facebook**, **Twitter/X**, **Pinterest** e **Reddit**, diretamente para a galeria do dispositivo.
+Baixe um APK assinado em [GitHub Releases](https://github.com/rafadgarcia/devwolf-downloader/releases). O app requer Android 7.0 ou superior.
 
-> **Nota de Arquitetura**: A partir da versão **3.0.0**, o aplicativo opera de forma **100% autônoma e local no Android** (zero dependência de VPS). O código da arquitetura híbrida anterior (FastAPI + Docker + Cobalt) permanece preservado integralmente na branch [`archive/vps-hybrid`](../../tree/archive/vps-hybrid) e na tag `v2.0.0`.
+| APK | Indicado para |
+| --- | --- |
+| **ARM64** (`arm64-v8a`) | A maioria dos celulares Android atuais |
+| **ARM 32 bits** (`armeabi-v7a`) | Aparelhos ARM mais antigos |
+| **x86_64** | Emuladores e dispositivos com essa arquitetura |
+| **Universal** | Quando você não souber a arquitetura do aparelho |
 
----
+Para atualizar pelo próprio app, abra **Ajustes → Atualizações**. Ative **Incluir versões de teste** para receber versões RC. O Android exige o mesmo certificado da instalação existente para atualizar por cima dela.
 
-## Principais Recursos (`v3.0.0`)
+## O que o app faz
 
-- **Motor Nativo para Instagram & Threads (`DNR`)**: resolve Reels, vídeos, fotos e carrosséis mistos diretamente em Kotlin (`InstagramNativeResolver` e `ThreadsNativeResolver`) sem inicializar Python/yt-dlp, com fallback automático para `yt-dlp` apenas em falhas recuperáveis.
-- **Carrosséis Individuais na Galeria (`MediaStore`)**: cada foto e vídeo de um carrossel é baixado e salvo individualmente em `Pictures/Devwolf Downloader` e `Movies/Devwolf Downloader`, preservando ordem (`01`, `02`, ...), resolução e ações individuais (**Abrir**, **Compartilhar** e **Compartilhar todos**).
-- **Bolha flutuante de clipboard (opcional)**: atalho lateral do Android; só lê a área de transferência quando tocado e envia links compatíveis ao fluxo normal. Requer autorização de sobreposição.
-- **Importador de Status do WhatsApp**: selecionar a pasta `Statuses` pelo seletor de documentos do Android e copiar fotos/vídeos existentes para o álbum do Devwolf. Não busca status no servidor.
-- **Resolvedores Locais Multi-Plataforma**:
-  - **Instagram & Threads**: `DNR` (primário) -> `yt-dlp` (fallback recuperável).
-  - **Pinterest & Reddit**: resolvedor Kotlin local -> `yt-dlp` (vídeos HLS no Pinterest e DASH `v.redd.it` no Reddit).
-  - **Twitter/X**: `yt-dlp` -> fallback local para posts só de imagens.
-  - **YouTube / Shorts, TikTok, Facebook**: `yt-dlp` em passo único (`--no-simulate --no-warnings --print before_dl:...`) com cookies por plataforma isolados por host.
-- **Atualização Real do `yt-dlp` (Stable & Nightly)**: lê a versão real do binário zipapp `yt-dlp` em execução, verifica atualizações automaticamente na inicialização e a cada 24h, suporta canais `Stable`/`Nightly`, valida o binário após atualizar e realiza rollback automático se falhar.
-- **Receptor Nativo (`ACTION_SEND`) & Clipboard Inteligente**: compartilhamento direto de outros apps com início automático e botão rápido **Voltar ao app de origem**, além de detecção automática local ao abrir/focar o app (com deduplicação de 10 minutos).
-- **Contas e Sessões Opcionais (`Instagram`, `Reddit`, `Threads`)**: login opcional via WebView oficial ou **Reddit OAuth2 Installed App PKCE** (`EncryptedSharedPreferences` + Android Keystore) com logout isolado por plataforma; mídias públicas não exigem login.
-- **Diagnóstico & Performance Local**: telemetria estritamente local (`plataforma`, `motor/versão`, `estratégias`, `httpStatus`, `exitCode`, `tipo de mídia`, `tempos`, `requisições HTTP`) com exportação de log sanitizado nos Ajustes.
+| Função | Como usar |
+| --- | --- |
+| Baixar por link | Cole a URL no app ou use **Compartilhar → Devwolf Downloader** no app de origem. Escolha o formato e a qualidade quando disponíveis. |
+| Salvar carrosséis | Fotos e vídeos são tratados como itens individuais, na ordem do post. No histórico, é possível abrir ou compartilhar cada item ou compartilhar o conjunto. |
+| Acompanhar downloads | A fila executa até dois downloads simultâneos. A tela inicial mostra o progresso e **Baixados** reúne as mídias e as ações de abrir, compartilhar e repetir. |
+| Usar a bolha flutuante | Ative o atalho nos Ajustes e conceda a permissão de sobreposição. Toque na bolha para ler um link copiado e encaminhá-lo ao app. |
+| Importar Status do WhatsApp | Abra **WhatsApp Status** pelo menu da tela inicial, autorize a pasta pelo seletor do Android e toque na mídia para salvar uma cópia. A tela trabalha com arquivos locais disponíveis na pasta selecionada. |
+| Conectar contas | Em **Contas e Sessões**, conecte Instagram, Reddit ou Threads quando um conteúdo autorizado exigir sessão. Use **Logout** para revogar a sessão salva. |
+| Atualizar o motor | A tela **Motores** permite consultar a versão do yt-dlp, escolher o canal Stable ou Nightly, atualizar e voltar à versão anterior. |
+| Consultar diagnóstico | Em **Ajustes → Diagnóstico e Performance**, consulte a causa da última falha e abra os detalhes técnicos para ver motor, estratégia e tempos. |
 
----
+As mídias são salvas pelo MediaStore nas pastas `Movies/Devwolf Downloader`, `Pictures/Devwolf Downloader` e `Music/Devwolf Downloader`, conforme o tipo de arquivo.
 
-## Tamanhos de APK & Compatibilidade
+## Como funciona
 
-- **`app-arm64-v8a-release.apk`**: ~57,7 MiB (recomendado para celulares Android modernos — redução de **73%** em relação ao APK universal de ~217 MiB da `v2.0.0`, compilado com R8 + `shrinkResources`).
-- **`app-armeabi-v7a-release.apk`**: ~50,8 MiB (dispositivos ARM 32-bit).
-- **`app-x86_64-release.apk`**: ~60,5 MiB (emuladores x86_64).
-- **`app-universal-release.apk`**: ~210,7 MiB (todas as ABIs).
+A interface React roda dentro do Capacitor. O plugin `DevwolfNative` recebe as ações do usuário e o serviço Android mantém a fila e coordena a execução. O `EngineRouter` escolhe o resolvedor por plataforma. Depois de obter a mídia, o serviço baixa os arquivos, usa FFmpeg quando o formato exigir processamento e publica o resultado na galeria.
 
-Para manter compatibilidade de assinatura com a `v2.0.0` (atualização direta via `adb install -r` sem perder fila nem sessões salvas), compile o release com a keystore de debug local habilitando-a explicitamente (`DEVWOLF_ALLOW_DEBUG_SIGNING=true`). Sem keystore própria e sem esse opt-in, o build de release falha de propósito — veja [`docs/maintenance.md`](docs/maintenance.md#3-build-e-assinatura-de-release).
+| Plataforma | Resolução de mídia |
+| --- | --- |
+| Instagram e Threads | Devwolf Native Resolver (DNR), escrito em Kotlin, com fallback para yt-dlp em falhas recuperáveis |
+| Pinterest e Reddit | Resolvedor Kotlin, com fallback para yt-dlp quando necessário |
+| YouTube e Shorts | yt-dlp para vídeo e áudio, com resolvedor Kotlin para imagens de posts da comunidade e miniaturas |
+| TikTok e Facebook | yt-dlp |
+| X / Twitter | yt-dlp, com resolvedor local para publicações só com imagens |
 
----
+O suporte depende do tipo de mídia e da disponibilidade na plataforma. Conteúdo restrito exige autorização e uma sessão válida quando aplicável. O processamento e a fila ficam no aparelho. Os downloads e as verificações de atualização usam a rede.
 
-## Desenvolvimento Local e Testes
+## Stack
 
-### Frontend (Node 24+)
+| Camada | Tecnologia e responsabilidade |
+| --- | --- |
+| Interface | **React 18**, **TypeScript**, **Vite** e **Tailwind CSS** para telas, navegação e feedback de download |
+| Integração Android | **Capacitor 8** e **Kotlin** para ligar a interface ao serviço de download, à área de transferência e ao compartilhamento do Android |
+| Resolução e processamento | **DNR**, resolvedores Kotlin, **yt-dlp** e **FFmpeg** |
+| Armazenamento | **MediaStore** para a galeria, seletor de documentos do Android para Status e **Android Keystore** para proteger sessões persistentes |
+| Testes e distribuição | **Vitest**, testes unitários do **Gradle**, **R8** e **GitHub Actions** para build e publicação dos APKs assinados |
+
+### Segurança e privacidade
+
+O app não depende de um servidor da DevWolf para processar downloads. O cliente HTTP dos resolvedores nativos valida destinos HTTPS e redirecionamentos. O yt-dlp tem sua própria pilha de rede. O diagnóstico remove dados sensíveis antes da exportação. O atualizador valida pacote e certificado antes de encaminhar o APK ao instalador e confere o SHA-256 quando o GitHub fornece o hash.
+
+## Desenvolvimento
+
+Pré-requisitos: **Node.js 24**, **JDK 21** e **Android SDK 36**. Execute a partir da raiz do repositório.
+
 ```bash
 cd frontend
-npm install
+npm ci
 npm test
 npm run build
 npx cap sync android
+cd ../android
+./gradlew testDebugUnitTest assembleDebug
 ```
 
-### Android (JDK 21 + Android SDK 36)
-```bash
-cd android
-# Com keystore própria: RELEASE_STORE_FILE / RELEASE_STORE_PASSWORD / RELEASE_KEY_ALIAS / RELEASE_KEY_PASSWORD
-# Ou, para assinar com a chave de debug local: DEVWOLF_ALLOW_DEBUG_SIGNING=true
-DEVWOLF_ALLOW_DEBUG_SIGNING=true ./gradlew testDebugUnitTest assembleDebug assembleRelease
-```
+No Windows, use `.gradlew.bat testDebugUnitTest assembleDebug` na pasta Android. Os APKs de desenvolvimento ficam em `android/app/build/outputs/apk/debug/`. Para assinatura e publicação, consulte o guia de manutenção.
 
-No PowerShell:
-```powershell
-$env:DEVWOLF_ALLOW_DEBUG_SIGNING = "true"; .\gradlew.bat testDebugUnitTest assembleDebug assembleRelease
-```
+## Documentação
 
-Instalação direta no celular (`arm64-v8a` otimizado):
-```bash
-adb install -r android/app/build/outputs/apk/release/app-arm64-v8a-release.apk
-```
+- [Arquitetura do DNR](docs/DNR-ARCHITECTURE.md) — estratégias, roteamento e diagnóstico.
+- [Atalhos Android](docs/ANDROID-QUICK-ACTIONS.md) — compartilhamento e bolha flutuante.
+- [Manutenção e releases](docs/maintenance.md) — builds, assinatura e validação no aparelho.
+- [Solução de problemas](docs/troubleshooting.md) — falhas de download, permissões e galeria.
+- [Decisões de arquitetura](DECISIONS.md) e [changelog](CHANGELOG.md) — histórico técnico e mudanças por versão.
 
----
-
-## Documentação Adicional
-
-- [`AGENTS.md`](AGENTS.md) — Contratos entre motores, erros estruturados e invariantes de segurança.
-- [`DECISIONS.md`](DECISIONS.md) — Decisões arquiteturais das Fases 1, 2 e 3.
-- [`docs/DNR-ARCHITECTURE.md`](docs/DNR-ARCHITECTURE.md) — Detalhamento do Devwolf Native Resolver e resolvedores locais.
-- [`CHANGELOG.md`](CHANGELOG.md) — Histórico completo de versões.
+A arquitetura anterior com VPS está preservada na [tag v2.0.0](https://github.com/rafadgarcia/devwolf-downloader/tree/v2.0.0).

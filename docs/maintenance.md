@@ -44,17 +44,14 @@ A seção **Ajustes → Atualizações** lê os releases públicos do GitHub. Pa
 - Os APKs são anexados como `devwolf-downloader-<tag>-<abi>-release.apk` (ex.: `-arm64-v8a-`, `-armeabi-v7a-`, `-x86_64-`) e `devwolf-downloader-<tag>-universal-release.apk`.
 - Todos os APKs são assinados com a **mesma chave** do app já instalado; caso contrário o app recusa a instalação.
 
+Com a versão sincronizada e o changelog revisado, crie uma tag anotada no commit que será distribuído. Envie a tag para o GitHub.
+
 ```bash
-TAG=v3.0.0-rc.11
-OUT=android/app/build/outputs/apk/release
-cp $OUT/app-arm64-v8a-release.apk   devwolf-downloader-$TAG-arm64-v8a-release.apk
-cp $OUT/app-universal-release.apk   devwolf-downloader-$TAG-universal-release.apk
-gh release create $TAG --prerelease --title "Devwolf Downloader $TAG" --notes-file notas.md \
-  devwolf-downloader-$TAG-arm64-v8a-release.apk devwolf-downloader-$TAG-universal-release.apk
+git tag -a v3.0.0-rc.N -m "Devwolf Downloader v3.0.0-rc.N"
+git push origin v3.0.0-rc.N
 ```
 
-O app escolhe o asset pelo **nome do arquivo**, por isso os APKs são copiados com o nome no padrão antes do upload.
-
+Substitua `N` pelo número da próxima versão. Acompanhe o workflow **Devwolf Downloader CI**. O job `publish-release` compara a tag com a anterior e verifica pacote, versão e certificado dos APKs. Após as verificações, publica os quatro APKs em **Releases**. Um push comum na `main` gera artefatos de CI. A atualização dentro do app fica disponível depois da publicação em **Releases**.
 
 ## Validação em aparelho antes da próxima release
 
