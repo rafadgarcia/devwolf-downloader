@@ -15,7 +15,6 @@ import type {
   JobResponse,
   PlatformSessionInfo,
   QualityOption,
-  StatusSegmentDuration,
   ThemeMode,
   UpdateChannel,
   UserSettings,
@@ -48,12 +47,6 @@ export function SettingsView({
 
   const [sessions, setSessions] = useState<PlatformSessionInfo[]>([]);
   const [vaultDegraded, setVaultDegraded] = useState(false);
-  const [manualOpenFor, setManualOpenFor] = useState<ManagedAccountPlatform | null>(null);
-  const [manualCookies, setManualCookies] = useState<Record<ManagedAccountPlatform, string>>({
-    instagram: '',
-    reddit: '',
-    threads: '',
-  });
   const [cacheClearing, setCacheClearing] = useState(false);
 
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
@@ -174,32 +167,13 @@ export function SettingsView({
     }
   };
 
-  const handleSaveManualCookie = async (platform: ManagedAccountPlatform) => {
-    const raw = (manualCookies[platform] ?? '').trim();
-    if (!raw) {
-      setError('Cole o cabeçalho de sessão/cookie antes de salvar no cofre.');
-      return;
-    }
-    setError(null);
-    setNotice(null);
-    try {
-      await nativeBridge.savePlatformSession(platform, raw);
-      setManualCookies((prev) => ({ ...prev, [platform]: '' }));
-      setManualOpenFor(null);
-      await loadSessions();
-      setNotice(`Sessão opcional de ${platform} salva com criptografia no dispositivo.`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao salvar sessão no cofre.');
-    }
-  };
-
   const handleRevokePlatformSession = async (platform: ManagedAccountPlatform, label: string) => {
     setError(null);
     setNotice(null);
     try {
       await nativeBridge.revokePlatformSession(platform);
       await loadSessions();
-      setNotice(`Sessão de ${label} encerrada e credenciais excluídas do aparelho.`);
+      setNotice(`Logout de ${label} concluído.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao excluir sessão.');
     }
@@ -211,11 +185,25 @@ export function SettingsView({
     setNotice(null);
     try {
       const res = await nativeBridge.clearTempCache();
-      setNotice(
-        res.filesRemoved > 0
-          ? `Cache limpo: ${res.filesRemoved} arquivo(s), ${formatBytes(res.freedBytes)} liberados.`
-          : 'Nenhum arquivo temporário pendente para limpar.'
-      );
+      const updateFilesRemoved = res.updateFilesRemoved ?? 0;
+      const pendingApkNotice =
+        res.updateFilesRemoved !== undefined && updateFilesRemoved === 0
+          ? ' APK aguardando instalação, se houver, foi mantido.'
+          : '';
+      if (res.filesRemoved > 0) {
+        const updateNotice = updateFilesRemoved > 0
+          ? ` Inclui ${updateFilesRemoved} arquivo(s) antigo(s) de atualização.`
+          : '';
+        setNotice(
+          `Cache limpo: ${res.filesRemoved} arquivo(s), ${formatBytes(res.freedBytes)} liberados.${updateNotice}${pendingApkNotice}`,
+        );
+      } else if (updateFilesRemoved > 0) {
+        setNotice(
+          `${updateFilesRemoved} arquivo(s) antigo(s) de atualização removido(s), ${formatBytes(res.freedBytes)} liberados.${pendingApkNotice}`,
+        );
+      } else {
+        setNotice(`Nenhum arquivo temporário ou APK antigo para limpar.${pendingApkNotice}`);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Falha ao limpar cache temporário.');
     } finally {
@@ -290,90 +278,6 @@ export function SettingsView({
           {notice}
         </div>
       )}
-
-      {/* Modo Status (WhatsApp) — exclusivo das Configurações */}
-      <section className="dw-glass-card divide-y divide-[#7C5CFF]/15 rounded-3xl">
-        <div className="flex items-center justify-between gap-4 p-4">
-          <div>
-            <p className="text-sm font-semibold text-[#1E1940] dark:text-[#F5F3FF]">
-              Modo Status (WhatsApp)
-            </p>
-            <p className="text-xs text-[#5B5482] dark:text-[#A5A1C8]">
-              Garante H.264 + AAC em MP4 compatível sem recompressão desnecessária
-            </p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-label="Modo Status (WhatsApp)"
-            aria-checked={settings.status_mode_enabled}
-            disabled={savingKey === 'status_mode_enabled'}
-            onClick={() =>
-              void patch('status_mode_enabled', {
-                status_mode_enabled: !settings.status_mode_enabled,
-              })
-            }
-            className={toggleClass(settings.status_mode_enabled)}
-          >
-            {settings.status_mode_enabled ? 'ON' : 'OFF'}
-          </button>
-        </div>
-
-        <div className="flex items-center justify-between gap-4 p-4">
-          <div>
-            <label
-              htmlFor="setting-status-segments"
-              className="text-sm font-semibold text-[#1E1940] dark:text-[#F5F3FF]"
-            >
-              Cortar vídeos longos
-            </label>
-            <p className="text-xs text-[#5B5482] dark:text-[#A5A1C8]">
-              Divide automaticamente em partes para publicar no Status
-            </p>
-          </div>
-          <select
-            id="setting-status-segments"
-            value={settings.status_max_duration_seconds}
-            onChange={(e) =>
-              void patch('status_max_duration_seconds', {
-                status_max_duration_seconds: Number(e.target.value) as StatusSegmentDuration,
-              })
-            }
-            className="min-h-[44px] rounded-xl border border-[#7C5CFF]/25 bg-white/80 px-3 text-xs font-medium text-[#1E1940] outline-none dark:bg-[#0D0B1E]/80 dark:text-[#E0DBFF]"
-          >
-            <option value={0}>Desativado</option>
-            <option value={30}>30 segundos</option>
-            <option value={45}>45 segundos</option>
-            <option value={60}>60 segundos</option>
-          </select>
-        </div>
-
-        <div className="flex items-center justify-between gap-4 p-4">
-          <div>
-            <p className="text-sm font-semibold text-[#1E1940] dark:text-[#F5F3FF]">
-              Manter arquivo original
-            </p>
-            <p className="text-xs text-[#5B5482] dark:text-[#A5A1C8]">
-              Preserva o vídeo completo além dos cortes do Modo Status
-            </p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-label="Manter arquivo original"
-            aria-checked={settings.status_keep_original}
-            disabled={savingKey === 'status_keep_original'}
-            onClick={() =>
-              void patch('status_keep_original', {
-                status_keep_original: !settings.status_keep_original,
-              })
-            }
-            className={toggleClass(settings.status_keep_original)}
-          >
-            {settings.status_keep_original ? 'ON' : 'OFF'}
-          </button>
-        </div>
-      </section>
 
       {/* Atalhos do Android */}
       <section className="dw-glass-card space-y-3 rounded-3xl p-4">
@@ -589,13 +493,8 @@ export function SettingsView({
         vaultDegraded={vaultDegraded}
         focusAccountPlatform={focusAccountPlatform}
         isNativeAndroid={isNativeAndroid}
-        manualOpenFor={manualOpenFor}
-        manualCookies={manualCookies}
-        setManualOpenFor={setManualOpenFor}
-        setManualCookies={setManualCookies}
         handleConnectPlatform={handleConnectPlatform}
         handleRevokePlatformSession={handleRevokePlatformSession}
-        handleSaveManualCookie={handleSaveManualCookie}
       />
 
       {/* Limpeza de cache temporário */}
@@ -604,10 +503,10 @@ export function SettingsView({
           <HardDrive className="h-4 w-4 text-[#7C5CFF] dark:text-[#A78BFA]" aria-hidden="true" />
           <div>
             <p className="text-sm font-semibold text-[#1E1940] dark:text-[#F5F3FF]">
-              Cache temporário
+              Cache e APKs antigos
             </p>
             <p className="text-xs text-[#5B5482] dark:text-[#A5A1C8]">
-              Remove arquivos parciais e temporários de conversão
+              Remove temporários e APKs antigos já instalados
             </p>
           </div>
         </div>

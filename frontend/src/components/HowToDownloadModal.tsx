@@ -1,4 +1,4 @@
-import { ClipboardCopy, Download, Share2, Sparkles, X } from 'lucide-react';
+import { ClipboardCopy, Download, Share2, X } from 'lucide-react';
 import { useModalDialog } from '../utils/dialogHelpers';
 
 interface HowToDownloadModalProps {
@@ -72,14 +72,6 @@ export function HowToDownloadModal({ open, onClose }: HowToDownloadModalProps) {
             </div>
           </li>
         </ol>
-
-        <div className="mt-3 flex items-start gap-2 rounded-2xl border border-[#7C5CFF]/20 bg-[#7C5CFF]/10 p-3 text-xs text-[#4C3F91] dark:text-[#C4B5FD]">
-          <Sparkles className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            Dica: ative o <strong>Modo Status (WhatsApp)</strong> em <strong>Configurações</strong>{' '}
-            para compatibilidade automática H.264/AAC e cortes de 30s/45s/60s.
-          </span>
-        </div>
 
         <button
           type="button"

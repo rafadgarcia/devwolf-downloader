@@ -112,8 +112,20 @@ Checklist de acompanhamento do projeto.
 - [x] Atualizar a versão para 3.0.0-rc.12 (versionCode 30012) e registrar as mudanças no changelog.
 - [ ] Gerar APKs com assinatura compatível com a versão anterior e publicar o pré-release.
 
-## Etapa 16 — Revisão e polimento
+## Etapa 16 — Revisão e polimento (rc.13)
 
 - [x] Proteger a ponte Android, adicionar recuperação do cofre e da interface e preservar mensagens específicas.
 - [x] Ajustar títulos e tema das barras do sistema e separar trechos de contas, miniaturas e carrosséis.
 - [ ] Validar a recuperação do cofre, o SAF e as mudanças de tema em aparelho real.
+
+## Etapa 17 — v3.0.0-rc.14
+
+- [x] Simplificar Contas e Sessões, remover Modo Status da interface e limpar APKs obsoletos.
+- [x] Fazer avisos de status desaparecerem automaticamente após quatro segundos.
+- [x] Atualizar versão para 3.0.0-rc.14 (versionCode 30014), testar frontend e Android, e sincronizar Capacitor.
+- [x] Publicar pré-release e APKs assinados pelo GitHub Actions.
+
+## Etapa 18 — Reintegração do endurecimento sobre a rc.14
+
+- [x] Mesclar a main (rc.14) na branch de revisão, mantendo a interface simplificada de contas e as correções da rc.13.
+- [ ] Mesclar o PR na main e publicar uma nova pré-release.

@@ -113,9 +113,7 @@ class InstagramSessionActivity : AppCompatActivity() {
         val titleView = TextView(this).apply {
             text = when {
                 isRedditOAuth -> "Conectar Reddit (OAuth2)"
-                platform == PLATFORM_REDDIT -> "Conectar Reddit"
-                platform == PLATFORM_THREADS -> "Conectar Threads"
-                else -> "Conectar Instagram"
+                else -> "Conectar"
             }
             setTextColor(Color.WHITE)
             setTypeface(null, Typeface.BOLD)
@@ -176,7 +174,7 @@ class InstagramSessionActivity : AppCompatActivity() {
             text = if (isRedditOAuth) {
                 "Autorize o acesso OAuth2 do Reddit abaixo para conectar sua conta automaticamente."
             } else {
-                "Mídias públicas não exigem login. Entre na sua conta abaixo — assim que o login concluir, sua sessão criptografada será salva automaticamente."
+                "Mídias públicas não exigem login."
             }
             setTextColor(COLOR_LAVENDER_MUTED)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
@@ -639,7 +637,7 @@ class InstagramSessionActivity : AppCompatActivity() {
         const val REDDIT_OAUTH_BASE_URL = "https://oauth.reddit.com"
         const val REDDIT_LOGIN_URL = "https://www.reddit.com/login/"
         const val REDDIT_OAUTH_REDIRECT_URI = "https://localhost/devwolf-oauth-callback"
-        private const val REDDIT_OAUTH_USER_AGENT = "android:com.devwolf.downloader:v3.0.0-rc.12 (by /u/devwolf-app)"
+        private const val REDDIT_OAUTH_USER_AGENT = "android:com.devwolf.downloader:v3.0.0-rc.14 (by /u/devwolf-app)"
         private const val SESSION_POLL_INTERVAL_MS = 1200L
 
         private const val COLOR_BG_DEEP = 0xFF0D0B1E.toInt()

@@ -21,7 +21,7 @@ Atualize o `yt-dlp` na aba **Motores** (**Verificar / Atualizar agora**). Se a q
 Já existem 2 downloads em execução. O job começa automaticamente quando um deles terminar; ele também pode ser cancelado da fila.
 
 ### "FFmpeg indisponível no dispositivo"
-Falha local ao extrair/iniciar o FFmpeg (mescla de vídeo+áudio, Modo Status, MP3). Feche e reabra o app; se persistir, use **Motores → Verificar / Atualizar agora** e **Ajustes → Limpar cache**.
+Falha local ao extrair/iniciar o FFmpeg (mescla de vídeo+áudio ou conversão para MP3). Feche e reabra o app; se persistir, use **Motores → Verificar / Atualizar agora** e **Ajustes → Limpar cache**.
 
 ### "Download interrompido pelo sistema"
 O Android encerrou o processo durante o download (economia de bateria). Toque em **Repetir**. Desativar a otimização de bateria para o app reduz a ocorrência.
@@ -29,8 +29,8 @@ O Android encerrou o processo durante o download (economia de bateria). Toque em
 ### Motor não atualiza
 O atualizador espera não haver downloads ativos ou na fila. Aguarde a conclusão ou cancele os downloads.
 
-### Galeria / Modo Status
-Mídias são salvas em `Movies/Devwolf Downloader`, `Pictures/Devwolf Downloader` e `Music/Devwolf Downloader` via `MediaStore`. Vídeos em codec incompatível (VP9/AV1/WebM) são transcodificados para MP4 (`H.264` + `AAC`) no Modo Status, preservando a proporção.
+### Galeria
+Mídias são salvas em `Movies/Devwolf Downloader`, `Pictures/Devwolf Downloader` e `Music/Devwolf Downloader` via `MediaStore`. O FFmpeg é usado quando o download precisa combinar faixas de vídeo e áudio ou converter áudio para MP3.
 
 ### Exportar diagnóstico
 **Ajustes → Diagnóstico e Performance** gera um log local sanitizado (cookies, tokens e query strings assinadas são removidos) com plataforma, motor/versão, estratégias, `httpStatus`, `exitCode` e tempos.

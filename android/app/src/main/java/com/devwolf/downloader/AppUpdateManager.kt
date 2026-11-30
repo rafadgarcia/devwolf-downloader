@@ -43,6 +43,8 @@ object AppUpdateManager {
     private val downloading = AtomicBoolean(false)
     private val cancelRequested = AtomicBoolean(false)
 
+    data class CleanupSummary(val filesRemoved: Int, val bytesFreed: Long)
+
     // ---- Pure logic (unit-tested) -------------------------------------------------------------
 
     data class AppVersion(
@@ -183,20 +185,40 @@ object AppUpdateManager {
     private fun updatesDir(context: Context) = File(context.applicationContext.filesDir, UPDATES_DIR)
 
     /** Removes downloaded APKs that are not newer than the installed app (update already applied). */
-    fun cleanupObsoleteDownloads(context: Context) {
-        if (downloading.get()) return
-        val stored = readDownloaded(context) ?: run {
+    fun cleanupObsoleteDownloads(context: Context): CleanupSummary {
+        if (downloading.get()) return CleanupSummary(filesRemoved = 0, bytesFreed = 0L)
+        val directory = updatesDir(context)
+        val beforeFiles = directory.walkTopDown().filter { it.isFile }.toList()
+        val stored = readDownloaded(context)
+        var retainedFile: File? = null
+        if (stored == null) {
             // Orphan files without metadata (e.g. interrupted downloads) are useless.
-            updatesDir(context).listFiles()?.forEach { it.deleteRecursively() }
-            return
+            directory.listFiles()?.forEach { it.deleteRecursively() }
+        } else {
+            val installed = AppVersion.parse(installedVersionName(context))
+            val downloadedVersion = AppVersion.parse(stored.optString("tag"))
+            val file = File(stored.optString("filePath"))
+            val isInsideUpdatesDirectory = runCatching {
+                file.canonicalPath.startsWith(directory.canonicalPath + File.separator)
+            }.getOrDefault(false)
+            if ((installed != null && downloadedVersion != null && downloadedVersion <= installed) ||
+                !file.exists() || !isInsideUpdatesDirectory) {
+                deleteDownloaded(context)
+            } else {
+                // Keep the current pending-install APK and remove leftovers from older downloads.
+                retainedFile = file
+                directory.listFiles()?.filter { it != file.parentFile }?.forEach { it.deleteRecursively() }
+                file.parentFile?.listFiles()?.filter { it != file }?.forEach { it.deleteRecursively() }
+            }
+            directory.walkTopDown().filter { it.isFile && it.name.endsWith(".part") }.forEach { it.delete() }
         }
-        val installed = AppVersion.parse(installedVersionName(context))
-        val downloadedVersion = AppVersion.parse(stored.optString("tag"))
-        val file = File(stored.optString("filePath"))
-        if (installed != null && downloadedVersion != null && downloadedVersion <= installed || !file.exists()) {
-            deleteDownloaded(context)
-        }
-        updatesDir(context).listFiles { f -> f.name.endsWith(".part") }?.forEach { it.delete() }
+        val afterFiles = directory.walkTopDown().filter { it.isFile }.toList()
+        val retainedApk = retainedFile?.takeIf { it.exists() }
+        val obsoleteBefore = beforeFiles.filter { it != retainedApk }
+        val obsoleteAfter = afterFiles.filter { it != retainedApk }
+        val filesRemoved = (obsoleteBefore.size - obsoleteAfter.size).coerceAtLeast(0)
+        val bytesFreed = (obsoleteBefore.sumOf { it.length() } - obsoleteAfter.sumOf { it.length() }).coerceAtLeast(0L)
+        return CleanupSummary(filesRemoved, bytesFreed)
     }
 
     fun deleteDownloaded(context: Context) {

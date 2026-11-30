@@ -877,10 +877,15 @@ class DevwolfNativePlugin : Plugin() {
                     }
                 }
             }
+            val updateCleanup = AppUpdateManager.cleanupObsoleteDownloads(context.applicationContext)
+            freed += updateCleanup.bytesFreed
+            removed += updateCleanup.filesRemoved
             call.resolve(
                 JSObject().apply {
                     put("freedBytes", freed)
                     put("filesRemoved", removed)
+                    put("updateFilesRemoved", updateCleanup.filesRemoved)
+                    put("updateBytesFreed", updateCleanup.bytesFreed)
                 },
             )
         }

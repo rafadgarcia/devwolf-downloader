@@ -227,11 +227,6 @@ export function JobCard({
               {job.strategy_used}
             </span>
           )}
-          {job.status_mode && (
-            <span className="rounded-lg border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 px-2 py-0.5 text-[11px] font-medium text-[#5E43F3] dark:text-[#C4B5FD]">
-              Modo Status
-            </span>
-          )}
           {isCarouselOrMulti && (
             <span className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-600 dark:text-sky-300">
               {items.length} itens

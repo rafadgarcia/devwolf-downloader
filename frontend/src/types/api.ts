@@ -18,7 +18,6 @@ export type EngineName =
 
 export type EngineOrigin = 'local';
 export type UpdateChannel = 'stable' | 'nightly';
-export type StatusSegmentDuration = 0 | 30 | 45 | 60;
 
 export type DevwolfErrorCode =
   | 'AUTH_REQUIRED'
@@ -261,9 +260,6 @@ export interface UserSettings {
   default_quality: QualityOption;
   data_saver: boolean;
   theme: ThemeMode;
-  status_mode_enabled: boolean;
-  status_max_duration_seconds: StatusSegmentDuration;
-  status_keep_original: boolean;
   auto_update_engines: boolean;
   update_channel: UpdateChannel;
   notifications_enabled: boolean;

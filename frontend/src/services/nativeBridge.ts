@@ -210,7 +210,12 @@ export interface DevwolfNativePlugin {
     message: string;
   }>;
   getDiagnosticsReport(): Promise<DiagnosticsReport>;
-  clearTempCache(): Promise<{ freedBytes: number; filesRemoved: number }>;
+  clearTempCache(): Promise<{
+    freedBytes: number;
+    filesRemoved: number;
+    updateFilesRemoved?: number;
+    updateBytesFreed?: number;
+  }>;
   openInstagramLoginWebView(): Promise<{
     saved: boolean;
     platform?: string;
@@ -580,9 +585,14 @@ export const nativeBridge = {
     }
   },
 
-  async clearTempCache(): Promise<{ freedBytes: number; filesRemoved: number }> {
+  async clearTempCache(): Promise<{
+    freedBytes: number;
+    filesRemoved: number;
+    updateFilesRemoved?: number;
+    updateBytesFreed?: number;
+  }> {
     if (!isNativePlatform()) {
-      return { freedBytes: 0, filesRemoved: 0 };
+      return { freedBytes: 0, filesRemoved: 0, updateFilesRemoved: 0, updateBytesFreed: 0 };
     }
     return DevwolfNative.clearTempCache();
   },

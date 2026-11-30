@@ -8,9 +8,6 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
   default_quality: 'best',
   data_saver: false,
   theme: 'dark',
-  status_mode_enabled: false,
-  status_max_duration_seconds: 0,
-  status_keep_original: false,
   auto_update_engines: true,
   update_channel: 'stable',
   notifications_enabled: true,
@@ -36,20 +33,6 @@ export function loadLocalSettings(): UserSettings {
           ? parsed.data_saver
           : DEFAULT_USER_SETTINGS.data_saver,
       theme: parsed.theme === 'light' ? 'light' : 'dark',
-      status_mode_enabled:
-        typeof parsed.status_mode_enabled === 'boolean'
-          ? parsed.status_mode_enabled
-          : DEFAULT_USER_SETTINGS.status_mode_enabled,
-      status_max_duration_seconds:
-        parsed.status_max_duration_seconds === 30 ||
-        parsed.status_max_duration_seconds === 45 ||
-        parsed.status_max_duration_seconds === 60
-          ? parsed.status_max_duration_seconds
-          : 0,
-      status_keep_original:
-        typeof parsed.status_keep_original === 'boolean'
-          ? parsed.status_keep_original
-          : DEFAULT_USER_SETTINGS.status_keep_original,
       auto_update_engines:
         typeof parsed.auto_update_engines === 'boolean'
           ? parsed.auto_update_engines
