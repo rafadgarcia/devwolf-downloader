@@ -43,19 +43,7 @@ class SecureVault internal constructor(
     private val metaPrefsProvider: () -> SharedPreferences,
 ) {
     constructor(context: Context) : this(
-        encryptedPrefsProvider = {
-            val appCtx = context.applicationContext
-            val masterKey = MasterKey.Builder(appCtx)
-                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-                .build()
-            EncryptedSharedPreferences.create(
-                appCtx,
-                "devwolf_secure_vault",
-                masterKey,
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
-            )
-        },
+        encryptedPrefsProvider = { openEncryptedPrefsSafely(context.applicationContext) },
         metaPrefsProvider = {
             context.applicationContext.getSharedPreferences("devwolf_engine_meta", Context.MODE_PRIVATE)
         },
@@ -376,6 +364,50 @@ class SecureVault internal constructor(
         }
 
     companion object {
+        private const val VAULT_FILE = "devwolf_secure_vault"
+
+        /** True when the Keystore-backed vault could not be opened and an in-memory store is used. */
+        @Volatile
+        var isDegraded: Boolean = false
+            private set
+
+        private fun createEncryptedPrefs(appCtx: Context): SharedPreferences {
+            val masterKey = MasterKey.Builder(appCtx)
+                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                .build()
+            return EncryptedSharedPreferences.create(
+                appCtx,
+                VAULT_FILE,
+                masterKey,
+                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
+            )
+        }
+
+        /**
+         * `EncryptedSharedPreferences` fails on some devices (corrupted Keystore entry, restored
+         * backup with a foreign key). Instead of crashing, reset the vault and its master key once;
+         * if it still fails, fall back to a process-memory store so credentials are never written
+         * unencrypted (sessions then last only until the app is closed).
+         */
+        internal fun openEncryptedPrefsSafely(appCtx: Context): SharedPreferences {
+            try {
+                return createEncryptedPrefs(appCtx).also { isDegraded = false }
+            } catch (_: Throwable) {
+                // fall through to reset
+            }
+            runCatching { appCtx.deleteSharedPreferences(VAULT_FILE) }
+            runCatching {
+                java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+                    .deleteEntry(MasterKey.DEFAULT_MASTER_KEY_ALIAS)
+            }
+            return try {
+                createEncryptedPrefs(appCtx).also { isDegraded = false }
+            } catch (_: Throwable) {
+                isDegraded = true
+                MemorySharedPreferences.shared
+            }
+        }
         const val AUTH_TYPE_WEBVIEW_COOKIE = "webview_cookie"
         const val AUTH_TYPE_OAUTH_TOKEN = "oauth_token"
         const val AUTH_TYPE_COOKIE = "cookie"
@@ -399,5 +431,81 @@ class SecureVault internal constructor(
         fun hasCookieKey(cookieHeader: String?, name: String): Boolean {
             return extractCookieValue(cookieHeader, name) != null
         }
+    }
+}
+
+/** Non-persistent [SharedPreferences] used only when the encrypted vault cannot be opened. */
+internal class MemorySharedPreferences : SharedPreferences {
+    private val data = java.util.concurrent.ConcurrentHashMap<String, Any>()
+    private val listeners = java.util.concurrent.CopyOnWriteArraySet<SharedPreferences.OnSharedPreferenceChangeListener>()
+
+    override fun getAll(): MutableMap<String, *> = HashMap(data)
+    override fun getString(key: String?, defValue: String?): String? = (data[key] as? String) ?: defValue
+    @Suppress("UNCHECKED_CAST")
+    override fun getStringSet(key: String?, defValues: MutableSet<String>?): MutableSet<String>? =
+        (data[key] as? Set<String>)?.toMutableSet() ?: defValues
+    override fun getInt(key: String?, defValue: Int): Int = (data[key] as? Int) ?: defValue
+    override fun getLong(key: String?, defValue: Long): Long = (data[key] as? Long) ?: defValue
+    override fun getFloat(key: String?, defValue: Float): Float = (data[key] as? Float) ?: defValue
+    override fun getBoolean(key: String?, defValue: Boolean): Boolean = (data[key] as? Boolean) ?: defValue
+    override fun contains(key: String?): Boolean = key != null && data.containsKey(key)
+    override fun edit(): SharedPreferences.Editor = MemoryEditor()
+    override fun registerOnSharedPreferenceChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener?) {
+        if (listener != null) listeners.add(listener)
+    }
+    override fun unregisterOnSharedPreferenceChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener?) {
+        if (listener != null) listeners.remove(listener)
+    }
+
+    private inner class MemoryEditor : SharedPreferences.Editor {
+        private val pending = HashMap<String, Any?>()
+        private var clear = false
+        override fun putString(key: String?, value: String?): SharedPreferences.Editor {
+            if (key != null) pending[key] = value
+            return this
+        }
+        override fun putStringSet(key: String?, values: MutableSet<String>?): SharedPreferences.Editor {
+            if (key != null) pending[key] = values?.toSet()
+            return this
+        }
+        override fun putInt(key: String?, value: Int): SharedPreferences.Editor {
+            if (key != null) pending[key] = value
+            return this
+        }
+        override fun putLong(key: String?, value: Long): SharedPreferences.Editor {
+            if (key != null) pending[key] = value
+            return this
+        }
+        override fun putFloat(key: String?, value: Float): SharedPreferences.Editor {
+            if (key != null) pending[key] = value
+            return this
+        }
+        override fun putBoolean(key: String?, value: Boolean): SharedPreferences.Editor {
+            if (key != null) pending[key] = value
+            return this
+        }
+        override fun remove(key: String?): SharedPreferences.Editor {
+            if (key != null) pending[key] = null
+            return this
+        }
+        override fun clear(): SharedPreferences.Editor {
+            clear = true
+            return this
+        }
+        override fun commit(): Boolean {
+            if (clear) data.clear()
+            for ((k, v) in pending) if (v == null) data.remove(k) else data[k] = v
+            for ((k, _) in pending) listeners.forEach { it.onSharedPreferenceChanged(this@MemorySharedPreferences, k) }
+            pending.clear()
+            clear = false
+            return true
+        }
+        override fun apply() {
+            commit()
+        }
+    }
+
+    companion object {
+        val shared: MemorySharedPreferences by lazy { MemorySharedPreferences() }
     }
 }

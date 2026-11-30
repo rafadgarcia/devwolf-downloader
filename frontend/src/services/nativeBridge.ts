@@ -257,6 +257,7 @@ export interface DevwolfNativePlugin {
     listenerFunc: (event: AppUpdateProgressEvent) => void
   ): Promise<PluginListenerHandle>;
   getAppUpdateState(): Promise<AppUpdateState>;
+  setSystemBarsTheme(opts: { theme: 'dark' | 'light' }): Promise<{ applied: boolean }>;
   checkAppUpdate(opts: { includePreReleases: boolean }): Promise<AppUpdateState>;
   downloadAppUpdate(): Promise<AppUpdateState>;
   cancelAppUpdateDownload(): Promise<{ cancelled: boolean }>;
@@ -660,6 +661,16 @@ export const nativeBridge = {
     return () => {
       void handle.remove();
     };
+  },
+
+  /** Pinta a barra de status/navegação do Android conforme o tema da interface. */
+  async setSystemBarsTheme(theme: 'dark' | 'light'): Promise<void> {
+    if (!isNativePlatform()) return;
+    try {
+      await DevwolfNative.setSystemBarsTheme({ theme });
+    } catch {
+      // Versões antigas do app nativo não têm o método; mantém as barras padrão.
+    }
   },
 
   // ---- Atualizações do app (GitHub Releases) ----

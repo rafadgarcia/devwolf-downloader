@@ -79,18 +79,26 @@ class MainActivity : BridgeActivity() {
 
     @Suppress("DEPRECATION")
     private fun applyPurpleSystemChrome() {
-        val deepViolet = Color.parseColor("#0D0B1E")
+        applySystemBarsTheme(lightTheme = false)
+    }
+
+    /**
+     * Paints status/navigation bars to match the UI theme (called by the bridge when the user
+     * switches between "Escuro Roxo" and "Claro"), with legible icons on each background.
+     */
+    fun applySystemBarsTheme(lightTheme: Boolean) {
+        val barColor = Color.parseColor(if (lightTheme) LIGHT_BAR_COLOR else DARK_BAR_COLOR)
         window?.apply {
             addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
-            setBackgroundDrawable(ColorDrawable(deepViolet))
-            statusBarColor = deepViolet
-            navigationBarColor = deepViolet
+            setBackgroundDrawable(ColorDrawable(barColor))
+            statusBarColor = barColor
+            navigationBarColor = barColor
             WindowInsetsControllerCompat(this, decorView).apply {
-                isAppearanceLightStatusBars = false
-                isAppearanceLightNavigationBars = false
+                isAppearanceLightStatusBars = lightTheme
+                isAppearanceLightNavigationBars = lightTheme
             }
         }
-        bridge?.webView?.setBackgroundColor(deepViolet)
+        bridge?.webView?.setBackgroundColor(barColor)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -135,6 +143,8 @@ class MainActivity : BridgeActivity() {
 
     companion object {
         const val ACTION_CLIPBOARD_BUBBLE_TAP = "com.devwolf.downloader.action.CLIPBOARD_BUBBLE_TAP"
+        private const val DARK_BAR_COLOR = "#0D0B1E"
+        private const val LIGHT_BAR_COLOR = "#F5F3FF"
     }
 
     private fun requestNotificationPermissionIfNeeded() {

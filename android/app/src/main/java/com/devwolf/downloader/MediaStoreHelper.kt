@@ -36,6 +36,44 @@ data class SavedMediaResult(
  */
 object MediaStoreHelper {
     const val ALBUM_NAME = "Devwolf Downloader"
+
+    /**
+     * Path policy for file paths received from the JS bridge: only the app's download work area
+     * (`cache/jobs`) and public shared storage are allowed. Everything else inside the app's private
+     * data dir (queue, yt-dlp runtime, preferences, update APKs) is rejected, so a compromised
+     * WebView can never copy/share private files to the Gallery or other apps.
+     */
+    fun isBridgeAccessibleFile(context: Context, file: File): Boolean {
+        val canonical = try { file.canonicalFile } catch (_: Exception) { return false }
+        return isBridgeAccessiblePath(
+            canonicalPath = canonical.path,
+            dataDir = canonicalOrNull(context.applicationInfo.dataDir?.let(::File)),
+            jobsDir = canonicalOrNull(File(context.cacheDir, "jobs")),
+            externalRoot = canonicalOrNull(
+                @Suppress("DEPRECATION") Environment.getExternalStorageDirectory(),
+            ),
+            appExternalDir = canonicalOrNull(context.getExternalFilesDir(null)?.parentFile),
+        )
+    }
+
+    private fun canonicalOrNull(file: File?): String? = try { file?.canonicalPath } catch (_: Exception) { null }
+
+    /** Pure decision used by [isBridgeAccessibleFile] (unit-tested). */
+    internal fun isBridgeAccessiblePath(
+        canonicalPath: String,
+        dataDir: String?,
+        jobsDir: String?,
+        externalRoot: String?,
+        appExternalDir: String?,
+    ): Boolean {
+        fun String.isInside(dir: String?): Boolean =
+            dir != null && (this == dir || this.startsWith(dir.trimEnd('/') + "/"))
+        if (jobsDir != null && canonicalPath.isInside(jobsDir) && canonicalPath != jobsDir) return true
+        if (canonicalPath.isInside(dataDir)) return false
+        // App-specific external dir (Android/data/<pkg>) is also private app state.
+        if (canonicalPath.isInside(appExternalDir)) return false
+        return canonicalPath.isInside(externalRoot) && canonicalPath != externalRoot
+    }
     const val THUMBNAIL_MAX_DIM = 480
     const val THUMBNAIL_JPEG_QUALITY = 75
 
@@ -294,8 +332,12 @@ object MediaStoreHelper {
         }
         if (!filePath.isNullOrBlank()) {
             val file = File(filePath)
-            if (file.exists()) {
-                return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+            if (file.isFile && isBridgeAccessibleFile(context, file)) {
+                return try {
+                    FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+                } catch (_: IllegalArgumentException) {
+                    null // outside the FileProvider roots
+                }
             }
         }
         return null

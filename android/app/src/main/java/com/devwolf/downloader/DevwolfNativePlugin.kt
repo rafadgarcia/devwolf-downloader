@@ -22,6 +22,8 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -47,7 +49,27 @@ internal fun whatsappStatusesToJsArray(items: JSONArray): JSArray = JSArray(item
 @CapacitorPlugin(name = "DevwolfNative")
 class DevwolfNativePlugin : Plugin() {
 
-    private val pluginScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    // Safety net: an uncaught exception in a bridge coroutine must never crash the app.
+    private val pluginCrashGuard = CoroutineExceptionHandler { _, error ->
+        android.util.Log.e("DevwolfNative", "Falha não tratada na ponte nativa", error)
+    }
+    private val pluginScope = CoroutineScope(SupervisorJob() + Dispatchers.IO + pluginCrashGuard)
+
+    /**
+     * Runs a bridge method off the main thread and always settles the JS promise: failures are
+     * rejected with a pt-BR message instead of leaving the UI waiting (or crashing the app).
+     */
+    private fun launchCall(call: PluginCall, failMessage: String, block: suspend CoroutineScope.() -> Unit) =
+        pluginScope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                val detail = e.message?.takeIf { it.isNotBlank() }?.let { PerformanceTracker.sanitizeText(it) }
+                call.reject(if (detail != null) "$failMessage ($detail)" else failMessage)
+            }
+        }
     private lateinit var queueStore: LocalQueueStore
     private lateinit var secureVault: SecureVault
 
@@ -244,7 +266,7 @@ class DevwolfNativePlugin : Plugin() {
 
     @PluginMethod
     fun getWhatsAppStatuses(call: PluginCall) {
-        pluginScope.launch {
+        launchCall(call, "Não foi possível ler a pasta de Status.") {
             val prefs = context.getSharedPreferences(PREFS_FEATURES, Context.MODE_PRIVATE)
             var rawUri = prefs.getString(KEY_WHATSAPP_STATUSES_TREE_URI, null)
             if (rawUri.isNullOrBlank()) {
@@ -263,7 +285,7 @@ class DevwolfNativePlugin : Plugin() {
             }
             if (rawUri.isNullOrBlank()) {
                 call.resolve(JSObject().apply { put("linked", false); put("items", JSArray()) })
-                return@launch
+                return@launchCall
             }
             val uri = Uri.parse(rawUri)
             val hasGrant = context.contentResolver.persistedUriPermissions.any {
@@ -272,7 +294,7 @@ class DevwolfNativePlugin : Plugin() {
             if (!hasGrant) {
                 prefs.edit().remove(KEY_WHATSAPP_STATUSES_TREE_URI).apply()
                 call.resolve(JSObject().apply { put("linked", false); put("items", JSArray()) })
-                return@launch
+                return@launchCall
             }
             try {
                 val rootDoc = DocumentsContract.getTreeDocumentId(uri)
@@ -330,22 +352,7 @@ class DevwolfNativePlugin : Plugin() {
         pluginScope.launch {
             var bitmap: Bitmap? = null
             try {
-                val prefs = context.getSharedPreferences(PREFS_FEATURES, Context.MODE_PRIVATE)
-                val linkedTree = prefs.getString(KEY_WHATSAPP_STATUSES_TREE_URI, null)?.let(Uri::parse)
-                    ?: error("Vincule novamente a pasta de Status do WhatsApp.")
-                val hasGrant = context.contentResolver.persistedUriPermissions.any {
-                    it.uri == linkedTree && it.isReadPermission
-                }
-                check(hasGrant) { "A autorização da pasta foi revogada. Vincule-a novamente." }
-                val rootDocumentId = DocumentsContract.getTreeDocumentId(linkedTree)
-                check(DocumentsContract.isDocumentUri(context, sourceUri)) { "O arquivo não pertence à pasta SAF." }
-                check(DocumentsContract.getTreeDocumentId(sourceUri) == rootDocumentId) {
-                    "O arquivo está fora da pasta Status vinculada."
-                }
-                val documentId = DocumentsContract.getDocumentId(sourceUri)
-                check(documentId.startsWith("${rootDocumentId.trimEnd('/')}/")) {
-                    "O arquivo está fora da pasta Status vinculada."
-                }
+                requireInsideLinkedStatusTree(sourceUri)
                 val mimeType = context.contentResolver.getType(sourceUri).orEmpty().lowercase()
                 check(mimeType.startsWith("image/") || mimeType.startsWith("video/")) {
                     "Miniaturas só estão disponíveis para imagens e vídeos."
@@ -362,6 +369,32 @@ class DevwolfNativePlugin : Plugin() {
             } finally {
                 bitmap?.recycle()
             }
+        }
+    }
+
+    /**
+     * Ensures [sourceUri] is a document inside the Status folder the user linked through SAF
+     * (with a still-valid read grant). Used by both thumbnails and import, so the bridge never
+     * reads arbitrary `content://` URIs (including this app's own FileProvider).
+     */
+    private fun requireInsideLinkedStatusTree(sourceUri: Uri) {
+        check(sourceUri.scheme == "content") { "URI de Status inválida." }
+        val prefs = context.getSharedPreferences(PREFS_FEATURES, Context.MODE_PRIVATE)
+        val linkedTree = prefs.getString(KEY_WHATSAPP_STATUSES_TREE_URI, null)?.let(Uri::parse)
+            ?: error("Vincule novamente a pasta de Status do WhatsApp.")
+        val hasGrant = context.contentResolver.persistedUriPermissions.any {
+            it.uri == linkedTree && it.isReadPermission
+        }
+        check(hasGrant) { "A autorização da pasta foi revogada. Vincule-a novamente." }
+        check(sourceUri.authority == linkedTree.authority) { "O arquivo não pertence à pasta SAF." }
+        val rootDocumentId = DocumentsContract.getTreeDocumentId(linkedTree)
+        check(DocumentsContract.isDocumentUri(context, sourceUri)) { "O arquivo não pertence à pasta SAF." }
+        check(DocumentsContract.getTreeDocumentId(sourceUri) == rootDocumentId) {
+            "O arquivo está fora da pasta Status vinculada."
+        }
+        val documentId = DocumentsContract.getDocumentId(sourceUri)
+        check(documentId.startsWith("${rootDocumentId.trimEnd('/')}/")) {
+            "O arquivo está fora da pasta Status vinculada."
         }
     }
 
@@ -431,13 +464,27 @@ class DevwolfNativePlugin : Plugin() {
         pluginScope.launch {
             var tempFile: File? = null
             try {
+                requireInsideLinkedStatusTree(sourceUri)
                 val name = queryDisplayName(sourceUri).ifBlank { "status_${System.currentTimeMillis()}${if (mime.startsWith("image/")) ".jpg" else ".mp4"}" }
                 val ext = name.substringAfterLast('.', "").lowercase()
                 require(ext in setOf("jpg", "jpeg", "png", "webp", "mp4", "m4v", "3gp", "webm")) { "Formato de Status não suportado." }
                 tempFile = File(context.cacheDir, "status_${UUID.randomUUID()}.$ext")
                 val input = context.contentResolver.openInputStream(sourceUri) ?: error("Arquivo de Status indisponível.")
-                input.use { stream -> FileOutputStream(tempFile).use { output -> stream.copyTo(output) } }
-                if (tempFile.length() !in 1..500L * 1024 * 1024) error("Arquivo vazio ou maior que 500 MB.")
+                // Stop as soon as the 500 MB limit is exceeded instead of copying the whole file first.
+                input.use { stream ->
+                    FileOutputStream(tempFile).use { output ->
+                        val buffer = ByteArray(64 * 1024)
+                        var total = 0L
+                        while (true) {
+                            val read = stream.read(buffer)
+                            if (read < 0) break
+                            total += read
+                            if (total > MAX_STATUS_IMPORT_BYTES) error("Arquivo maior que 500 MB.")
+                            output.write(buffer, 0, read)
+                        }
+                    }
+                }
+                if (tempFile.length() <= 0L) error("Arquivo de Status vazio.")
                 val saved = MediaStoreHelper.saveFileToGallery(context.applicationContext, tempFile, mime, name)
                 call.resolve(JSObject().apply {
                     put("mediaUri", saved.mediaUri); put("displayPath", saved.displayPath)
@@ -551,7 +598,7 @@ class DevwolfNativePlugin : Plugin() {
     fun checkMediaExists(call: PluginCall) {
         val urisArr = call.getArray("uris")
         val pathsArr = call.getArray("filePaths")
-        pluginScope.launch {
+        launchCall(call, "Não foi possível verificar a mídia.") {
             val appCtx = context.applicationContext
             var exists = false
             if (urisArr != null) {
@@ -588,6 +635,9 @@ class DevwolfNativePlugin : Plugin() {
         pluginScope.launch {
             try {
                 val file = File(filePath)
+                require(MediaStoreHelper.isBridgeAccessibleFile(context, file)) {
+                    "caminho fora das pastas de mídia do app"
+                }
                 val saved = MediaStoreHelper.saveFileToGallery(context.applicationContext, file, mimeType, title)
                 call.resolve(
                     JSObject().apply {
@@ -671,7 +721,7 @@ class DevwolfNativePlugin : Plugin() {
 
     @PluginMethod
     fun getLocalEngineStatus(call: PluginCall) {
-        pluginScope.launch {
+        launchCall(call, "Não foi possível ler o estado do motor.") {
             val status = LocalEngineManager.getStatus(context.applicationContext, checkRemote = true)
             call.resolve(JSObject(status.toString()))
         }
@@ -680,7 +730,7 @@ class DevwolfNativePlugin : Plugin() {
     @PluginMethod
     fun updateLocalEngine(call: PluginCall) {
         val channel = call.getString("channel", "stable")
-        pluginScope.launch {
+        launchCall(call, "Não foi possível atualizar o motor.") {
             val res = LocalEngineManager.updateEngine(context.applicationContext, channel)
             call.resolve(JSObject(res.toString()))
         }
@@ -688,7 +738,7 @@ class DevwolfNativePlugin : Plugin() {
 
     @PluginMethod
     fun rollbackLocalEngine(call: PluginCall) {
-        pluginScope.launch {
+        launchCall(call, "Não foi possível restaurar a versão anterior do motor.") {
             val res = LocalEngineManager.rollbackEngine(context.applicationContext)
             call.resolve(JSObject(res.toString()))
         }
@@ -711,6 +761,21 @@ class DevwolfNativePlugin : Plugin() {
         try {
             notifyListeners("appUpdateProgress", JSObject(progress.toString()), true)
         } catch (_: Throwable) {
+        }
+    }
+
+    /** Matches the Android status/navigation bars to the UI theme ("dark" or "light"). */
+    @PluginMethod
+    fun setSystemBarsTheme(call: PluginCall) {
+        val light = call.getString("theme").equals("light", ignoreCase = true)
+        val act = activity as? MainActivity
+        if (act == null) {
+            call.resolve(JSObject().put("applied", false))
+            return
+        }
+        act.runOnUiThread {
+            act.applySystemBarsTheme(light)
+            call.resolve(JSObject().put("applied", true))
         }
     }
 
@@ -847,7 +912,7 @@ class DevwolfNativePlugin : Plugin() {
 
     @PluginMethod
     fun clearTempCache(call: PluginCall) {
-        pluginScope.launch {
+        launchCall(call, "Não foi possível limpar o cache.") {
             var freed = 0L
             var removed = 0
             val jobsDir = File(context.cacheDir, "jobs")
@@ -882,8 +947,18 @@ class DevwolfNativePlugin : Plugin() {
 
     @PluginMethod
     fun getPlatformSessions(call: PluginCall) {
-        val arr = secureVault.getPlatformSessions()
-        call.resolve(JSObject().apply { put("sessions", JSArray(arr.toString())) })
+        try {
+            val arr = secureVault.getPlatformSessions()
+            call.resolve(
+                JSObject().apply {
+                    put("sessions", JSArray(arr.toString()))
+                    // Keystore vault unavailable: sessions only last until the app closes.
+                    put("vaultDegraded", SecureVault.isDegraded)
+                },
+            )
+        } catch (e: Throwable) {
+            call.reject(e.message ?: "Não foi possível ler as contas salvas.")
+        }
     }
 
     @PluginMethod
@@ -932,7 +1007,7 @@ class DevwolfNativePlugin : Plugin() {
     @PluginMethod
     fun revokePlatformSession(call: PluginCall) {
         val platform = call.getString("platform").orEmpty().trim().lowercase()
-        pluginScope.launch {
+        launchCall(call, "Não foi possível desconectar a conta.") {
             val revoked = if (platform in InstagramSessionActivity.SUPPORTED_PLATFORMS) {
                 withContext(Dispatchers.Main) {
                     InstagramSessionActivity.clearWebViewSession(context.applicationContext, platform)
@@ -952,6 +1027,7 @@ class DevwolfNativePlugin : Plugin() {
     companion object {
         private const val PREFS_FEATURES = "devwolf_features"
         private const val KEY_WHATSAPP_STATUSES_TREE_URI = "whatsapp_statuses_tree_uri"
+        private const val MAX_STATUS_IMPORT_BYTES = 500L * 1024L * 1024L
 
         @Volatile
         var instance: DevwolfNativePlugin? = null

@@ -202,6 +202,7 @@ export function App() {
     } else {
       root.classList.add('dark');
     }
+    void nativeBridge.setSystemBarsTheme(settings.theme === 'light' ? 'light' : 'dark');
   }, [settings.theme]);
 
   const startJob = useCallback(
