@@ -2,7 +2,7 @@
 
 Todas as mudanças notáveis do projeto são registradas neste arquivo.
 
-## [Não lançado]
+## [3.0.0-rc.15] — Segurança e experiência de download
 
 - Integra as proteções da ponte Android e a recuperação da interface da rc.13.
 - Protege os arquivos de downloads ativos da limpeza manual e corrige a contagem de espaço liberado.
