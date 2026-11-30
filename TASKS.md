@@ -112,4 +112,4 @@ Checklist de acompanhamento do projeto.
 - [x] Simplificar Contas e Sessões, remover Modo Status da interface e limpar APKs obsoletos.
 - [x] Fazer avisos de status desaparecerem automaticamente após quatro segundos.
 - [x] Atualizar versão para 3.0.0-rc.14 (versionCode 30014), testar frontend e Android, e sincronizar Capacitor.
-- [ ] Publicar pré-release e APKs assinados pelo GitHub Actions.
+- [x] Publicar pré-release e APKs assinados pelo GitHub Actions.
