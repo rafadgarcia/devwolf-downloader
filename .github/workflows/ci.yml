@@ -78,15 +78,54 @@ jobs:
           npm ci
           npx cap sync android
 
+      - name: Prepare Android release signing
+        shell: bash
+        env:
+          ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+          ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
+        run: |
+          has_signing_secret=false
+          for value in \
+            "$ANDROID_RELEASE_KEYSTORE_BASE64" \
+            "$ANDROID_RELEASE_STORE_PASSWORD" \
+            "$ANDROID_RELEASE_KEY_ALIAS" \
+            "$ANDROID_RELEASE_KEY_PASSWORD"; do
+            if [[ -n "$value" ]]; then has_signing_secret=true; fi
+          done
+
+          if [[ "$has_signing_secret" == true ]]; then
+            if [[ -z "$ANDROID_RELEASE_KEYSTORE_BASE64" || \
+                  -z "$ANDROID_RELEASE_STORE_PASSWORD" || \
+                  -z "$ANDROID_RELEASE_KEY_ALIAS" || \
+                  -z "$ANDROID_RELEASE_KEY_PASSWORD" ]]; then
+              echo "Incomplete Android release signing secrets." >&2
+              exit 1
+            fi
+
+            keystore_path="$RUNNER_TEMP/devwolf-release.keystore"
+            printf '%s' "$ANDROID_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$keystore_path"
+            chmod 600 "$keystore_path"
+            echo "RELEASE_STORE_FILE=$keystore_path" >> "$GITHUB_ENV"
+            echo "RELEASE_STORE_PASSWORD=$ANDROID_RELEASE_STORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "RELEASE_KEY_ALIAS=$ANDROID_RELEASE_KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "RELEASE_KEY_PASSWORD=$ANDROID_RELEASE_KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "DEVWOLF_ALLOW_DEBUG_SIGNING=false" >> "$GITHUB_ENV"
+            echo "Using the configured Android release signing key."
+          elif [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            echo "Android signing secrets are required for tagged releases." >&2
+            exit 1
+          else
+            echo "DEVWOLF_ALLOW_DEBUG_SIGNING=true" >> "$GITHUB_ENV"
+            echo "Release APKs use the ephemeral debug key because signing secrets are unavailable."
+          fi
+
       - name: Run Android Unit Tests & Build APKs (arm64-v8a + universal)
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew testDebugUnitTest assembleDebug assembleRelease --no-daemon
-        env:
-          # CI artifacts are test builds: explicitly allow the debug key when no release keystore secret exists.
-          DEVWOLF_ALLOW_DEBUG_SIGNING: "true"
-
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:

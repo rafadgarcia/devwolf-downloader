@@ -29,7 +29,8 @@ cd ../android && ./gradlew testDebugUnitTest assembleRelease
 - Sem keystore, o build de release **falha de propósito**. Para assinar com a chave de debug local (por exemplo, para manter compatibilidade de atualização com APKs antigos assinados com ela), habilite explicitamente:
   - `DEVWOLF_ALLOW_DEBUG_SIGNING=true ./gradlew assembleRelease`, ou
   - `./gradlew assembleRelease -PallowDebugSigning=true`.
-- O CI usa `DEVWOLF_ALLOW_DEBUG_SIGNING=true` porque seus APKs são artefatos de teste.
+- O CI usa os secrets de assinatura quando disponíveis. Em PRs de forks, que não recebem secrets do repositório, usa a chave de debug efêmera apenas para validação; esses APKs não podem atualizar instalações de release.
+- Para builds assinadas no GitHub Actions, os secrets de repositório são `ANDROID_RELEASE_KEYSTORE_BASE64`, `ANDROID_RELEASE_STORE_PASSWORD`, `ANDROID_RELEASE_KEY_ALIAS` e `ANDROID_RELEASE_KEY_PASSWORD`. O workflow decodifica a keystore somente em `$RUNNER_TEMP`; tags de release falham se algum secret estiver ausente. Não versione a keystore, um `.env` com senhas ou valores de secrets.
 
 ## 4. Versionamento
 
