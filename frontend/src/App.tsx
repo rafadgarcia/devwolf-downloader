@@ -240,12 +240,9 @@ export function App() {
 
       const fmt = options.format ?? selectedFormat;
       const qual = options.quality ?? selectedQuality;
-      const statusMode = settings.status_mode_enabled;
-      const segmentDuration =
-        statusMode && settings.status_max_duration_seconds > 0
-          ? settings.status_max_duration_seconds
-          : null;
-      const keepOriginal = settings.status_keep_original;
+      const statusMode = false;
+      const segmentDuration = null;
+      const keepOriginal = false;
 
       const fingerprint = buildFingerprint(
         parsed.normalizedUrl,
@@ -323,9 +320,6 @@ export function App() {
       selectedFormat,
       selectedQuality,
       setActiveJob,
-      settings.status_keep_original,
-      settings.status_max_duration_seconds,
-      settings.status_mode_enabled,
     ]
   );
 
