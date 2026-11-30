@@ -180,6 +180,8 @@ export interface JobResponse {
   fallback_notice?: string | null;
   error_code?: DevwolfErrorCode | string | null;
   error_message?: string | null;
+  /** `error_message` é um texto curado do nativo (ex.: "story expirou") e deve ser exibido como está. */
+  error_message_specific?: boolean;
   technical_reason?: string | null;
   metrics?: JobPerformanceMetrics | null;
   deduplicated?: boolean;
@@ -208,6 +210,7 @@ export interface HistoryItem {
   status_mode?: boolean;
   error_code?: DevwolfErrorCode | string | null;
   error_message?: string | null;
+  error_message_specific?: boolean;
   created_at: string;
   completed_at?: string | null;
   thumbnail_data_url?: string | null;

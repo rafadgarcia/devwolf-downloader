@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { nativeBridge } from '../services/nativeBridge';
 import type { CarouselItemState, JobFile, JobResponse, PlatformId } from '../types/api';
-import { getUserFacingErrorMessage, normalizeErrorCode } from '../utils/errorContract';
+import { getDisplayErrorMessage, normalizeErrorCode } from '../utils/errorContract';
 import {
   formatBytes,
   formatDisplayEngine,
@@ -138,7 +138,7 @@ export function JobCard({
       ? job.items
       : (job.files ?? []).map((f, idx) => fileToCarouselItem(f, idx, job.status))
   )
-    .filter((item) => !item.fileName.toLowerCase().endsWith('.zip'))
+    .filter((item) => !(item.fileName ?? "").toLowerCase().endsWith('.zip'))
     .slice()
     .sort((a, b) => a.index - b.index);
 
@@ -163,7 +163,7 @@ export function JobCard({
   const normalizedErrorCode = normalizeErrorCode(job.error_code);
   const errorDisplay =
     job.status === 'failed'
-      ? getUserFacingErrorMessage(job.error_code, job.error_message, job.platform)
+      ? getDisplayErrorMessage(job.error_code, job.error_message, job.platform, job.error_message_specific)
       : null;
 
   const handleShareItem = async (item: CarouselItemState, targetWhatsApp: boolean) => {

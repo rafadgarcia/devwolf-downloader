@@ -13,6 +13,8 @@ interface MediaThumbnailProps {
   alt?: string;
   className?: string;
   compact?: boolean;
+  /** Sem miniatura: só o fundo e um ícone discreto no canto (o card já tem um controle central). */
+  decorativeOnly?: boolean;
 }
 
 const PLATFORM_GRADIENT: Record<string, string> = {
@@ -56,6 +58,7 @@ export function MediaThumbnail({
   alt = 'Prévia da mídia',
   className = '',
   compact = false,
+  decorativeOnly = false,
 }: MediaThumbnailProps) {
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -110,6 +113,12 @@ export function MediaThumbnail({
         className="pointer-events-none absolute -bottom-8 -left-8 h-28 w-28 rounded-full bg-[#A78BFA]/20 blur-2xl"
         aria-hidden="true"
       />
+      {decorativeOnly ? (
+        <PlatformIcon
+          platform={normalizedPlatform}
+          className="pointer-events-none absolute -bottom-3 -right-3 h-28 w-28 text-white/10"
+        />
+      ) : (
       <div className="relative flex flex-col items-center gap-1.5 text-center">
         <div
           className={`flex items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-[#E0DBFF] backdrop-blur-md ${
@@ -127,6 +136,7 @@ export function MediaThumbnail({
           </span>
         )}
       </div>
+      )}
     </div>
   );
 }

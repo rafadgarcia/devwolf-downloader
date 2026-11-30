@@ -207,3 +207,18 @@ export function sanitizeDiagnosticText(raw: string): string {
     .replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer [REDACTED]')
     .replace(/([?&](?:signature|sig|token|access_token|refresh_token|auth|oe|oh|policy|key-pair-id|x-amz-[^=]+))=([^&\s]+)/gi, '$1=[REDACTED]');
 }
+
+/**
+ * Mensagem a exibir num card: o texto curado do nativo quando marcado como específico
+ * (`errorMessageSpecific`), senão a mensagem padrão do código estruturado.
+ */
+export function getDisplayErrorMessage(
+  errorCode?: string | null,
+  errorMessage?: string | null,
+  platform?: string | null,
+  specific?: boolean | null
+): string {
+  const clean = errorMessage?.trim();
+  if (specific && clean) return clean;
+  return getUserFacingErrorMessage(errorCode, errorMessage, platform);
+}

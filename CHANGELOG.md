@@ -2,6 +2,14 @@
 
 Todas as mudanças notáveis do projeto são registradas neste arquivo.
 
+## [Não lançado]
+
+- Integra as proteções da ponte Android e a recuperação da interface da rc.13.
+- Protege os arquivos de downloads ativos da limpeza manual e corrige a contagem de espaço liberado.
+- Mostra um aviso temporário com ação **Abrir** para mídia duplicada e mantém mensagens de erro disponíveis.
+- Exibe falhas de abertura no histórico e recolhe os detalhes técnicos do diagnóstico.
+- Publica os APKs das tags após conferir a versão, a assinatura e o histórico da release anterior.
+
 ## [3.0.0-rc.14] — Contas simplificadas, limpeza de APKs e avisos temporários
 
 ### Alterado

@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    FileProvider (não exportado): somente o que o app realmente compartilha.
+    - cache/jobs/: arquivos temporários de download (compartilhar/abrir antes da publicação).
+    - files/updates/: APK baixado em Ajustes → Atualizações (instalador do sistema).
+    - external_files: álbuns públicos (Android 9 ou anterior grava em Movies/Pictures/Music).
+      Mantém o nome antigo para que URIs já salvas no histórico continuem válidas.
+    O restante de files/ e cache/ (fila, motor yt-dlp, preferências) nunca é exposto.
+-->
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="jobs" path="jobs/" />
+    <files-path name="updates" path="updates/" />
     <external-path name="external_files" path="." />
-    <external-files-path name="app_external_files" path="." />
-    <files-path name="internal_files" path="." />
-    <cache-path name="cache_files" path="." />
 </paths>

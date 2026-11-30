@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { nativeBridge } from '../services/nativeBridge';
 import type { CarouselItemState, JobFile, JobResponse, PlatformId } from '../types/api';
-import { getUserFacingErrorMessage, normalizeErrorCode } from '../utils/errorContract';
+import { getDisplayErrorMessage, normalizeErrorCode } from '../utils/errorContract';
 import {
   formatBytes,
   formatDisplayEngine,
@@ -100,7 +100,7 @@ function getJobCarouselItems(job: JobResponse): CarouselItemState[] {
       ? job.items
       : (job.files ?? []).map((f, idx) => fileToCarouselItem(f, idx, job.status));
   return raw
-    .filter((item) => !item.fileName.toLowerCase().endsWith('.zip'))
+    .filter((item) => !(item.fileName ?? "").toLowerCase().endsWith('.zip'))
     .slice()
     .sort((a, b) => a.index - b.index);
 }
@@ -168,6 +168,14 @@ export function HomeView({
         ? (heroJob.platform as PlatformId)
         : 'instagram'
     ];
+  const storyAuthor = heroJob?.platform === 'instagram'
+    ? heroJob.normalized_url.match(/^https?:\/\/[^/]+\/stories\/([a-z0-9._]+)(?:[/?#]|$)/i)?.[1]
+    : undefined;
+  const heroTitle = heroJob?.title?.trim() || (
+    storyAuthor && storyAuthor.toLowerCase() !== 'highlights'
+      ? `Story de @${storyAuthor}`
+      : `Download de ${heroMeta.label}`
+  );
   const heroEngine = heroJob
     ? formatDisplayEngine(heroJob.current_engine || heroJob.selected_engine, 'local', heroJob.platform)
     : '';
@@ -218,7 +226,7 @@ export function HomeView({
           : allVideos
           ? 'video/*'
           : '*/*',
-      title: heroJob.title || 'Devwolf Downloader',
+      title: heroTitle,
       targetWhatsApp,
     });
   };
@@ -291,6 +299,7 @@ export function HomeView({
               mediaType={heroPrimaryItem?.type ?? 'video'}
               platform={heroJob.platform}
               alt={heroJob.title || 'Prévia do download mais recente'}
+              decorativeOnly
             />
 
             {/* Top badges */}
@@ -361,10 +370,11 @@ export function HomeView({
                 <p className="mt-2 line-clamp-2 max-w-sm text-xs font-medium text-rose-100">
                   {heroJob.status === 'cancelled'
                     ? 'Download cancelado pelo usuário.'
-                    : getUserFacingErrorMessage(
+                    : getDisplayErrorMessage(
                         heroJob.error_code,
                         heroJob.error_message,
-                        heroJob.platform
+                        heroJob.platform,
+                        heroJob.error_message_specific
                       )}
                 </p>
                 <div className="mt-3 flex flex-wrap justify-center gap-2">
@@ -411,8 +421,8 @@ export function HomeView({
                   <PlatformIcon platform={heroJob.platform} className="h-[18px] w-[18px]" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-white">
-                    {heroJob.title || heroPrimaryItem?.fileName || heroMeta.label}
+                  <p className="line-clamp-2 break-words text-sm font-semibold text-white">
+                    {heroTitle}
                   </p>
                   <p className="truncate text-[11px] text-[#C4B5FD]">
                     {heroMeta.label} • {heroEngine}

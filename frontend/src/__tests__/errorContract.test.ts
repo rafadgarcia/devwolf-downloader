@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { DevwolfErrorCode } from '../types/api';
 import {
   DEVWOLF_ERROR_CONTRACT,
+  getDisplayErrorMessage,
   getErrorContract,
   getUserFacingErrorMessage,
   isTerminalPlatformError,
@@ -144,4 +145,11 @@ describe('Structured Error Contract (DevwolfErrorCode)', () => {
     expect(clean).not.toContain('ac123');
     expect(clean).toContain('[REDACTED]');
   });
+});
+
+it('preserva a mensagem curada apenas quando marcada como específica', () => {
+  const message = 'O story expirou.';
+  const standard = getUserFacingErrorMessage('MEDIA_UNAVAILABLE', message, 'instagram');
+  expect(getDisplayErrorMessage('MEDIA_UNAVAILABLE', message, 'instagram', true)).toBe(message);
+  expect(getDisplayErrorMessage('MEDIA_UNAVAILABLE', message, 'instagram', false)).toBe(standard);
 });

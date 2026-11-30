@@ -188,9 +188,8 @@ object AppUpdateManager {
     fun cleanupObsoleteDownloads(context: Context): CleanupSummary {
         if (downloading.get()) return CleanupSummary(filesRemoved = 0, bytesFreed = 0L)
         val directory = updatesDir(context)
-        val beforeFiles = directory.walkTopDown().filter { it.isFile }.toList()
+        val beforeFiles = directory.walkTopDown().filter { it.isFile }.associateWith { it.length() }
         val stored = readDownloaded(context)
-        var retainedFile: File? = null
         if (stored == null) {
             // Orphan files without metadata (e.g. interrupted downloads) are useless.
             directory.listFiles()?.forEach { it.deleteRecursively() }
@@ -206,19 +205,13 @@ object AppUpdateManager {
                 deleteDownloaded(context)
             } else {
                 // Keep the current pending-install APK and remove leftovers from older downloads.
-                retainedFile = file
                 directory.listFiles()?.filter { it != file.parentFile }?.forEach { it.deleteRecursively() }
                 file.parentFile?.listFiles()?.filter { it != file }?.forEach { it.deleteRecursively() }
             }
             directory.walkTopDown().filter { it.isFile && it.name.endsWith(".part") }.forEach { it.delete() }
         }
-        val afterFiles = directory.walkTopDown().filter { it.isFile }.toList()
-        val retainedApk = retainedFile?.takeIf { it.exists() }
-        val obsoleteBefore = beforeFiles.filter { it != retainedApk }
-        val obsoleteAfter = afterFiles.filter { it != retainedApk }
-        val filesRemoved = (obsoleteBefore.size - obsoleteAfter.size).coerceAtLeast(0)
-        val bytesFreed = (obsoleteBefore.sumOf { it.length() } - obsoleteAfter.sumOf { it.length() }).coerceAtLeast(0L)
-        return CleanupSummary(filesRemoved, bytesFreed)
+        val removedFiles = beforeFiles.filterKeys { !it.exists() }
+        return CleanupSummary(removedFiles.size, removedFiles.values.sum())
     }
 
     fun deleteDownloaded(context: Context) {

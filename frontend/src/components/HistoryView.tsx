@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  Check,
   Copy,
   ExternalLink,
   Film,
@@ -20,7 +21,7 @@ import {
 import { nativeBridge } from '../services/nativeBridge';
 import type { CarouselItemState, HistoryItem, JobFile, JobResponse, PlatformId } from '../types/api';
 import { clearAllDedupeState } from '../utils/dedupe';
-import { getUserFacingErrorMessage } from '../utils/errorContract';
+import { getDisplayErrorMessage } from '../utils/errorContract';
 import {
   formatBytes,
   formatDateTime,
@@ -89,16 +90,34 @@ export function HistoryView({
   onLocalJobDeleted,
   onClearAllHistory,
 }: HistoryViewProps) {
-  const [items, setItems] = useState<HistoryItem[]>([]);
+  // Filtro síncrono: inicializa já com o histórico para não piscar "Carregando…" ao abrir a tela.
+  const [items, setItems] = useState<HistoryItem[]>(() => filterLocalHistory(localJobs, { platform: 'all' }));
   const [query, setQuery] = useState('');
   const [platform, setPlatform] = useState('all');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [missingItems, setMissingItems] = useState<Set<string>>(() => new Set());
+
+  async function openHistoryMedia(id: string, media: CarouselItemState) {
+    const uri = media.mediaUri || undefined;
+    const filePath = media.filePath || undefined;
+    try {
+      const opened = await nativeBridge.openMedia({ uri, filePath, mimeType: media.mimeType });
+      if (opened) return;
+      const { exists } = await nativeBridge.checkMediaExists({
+        uris: uri ? [uri] : [],
+        filePaths: filePath ? [filePath] : [],
+      });
+      if (!exists) setMissingItems((current) => new Set(current).add(id));
+      setError(exists ? 'Não foi possível abrir a mídia.' : 'Arquivo removido ou indisponível. Você pode repetir o download.');
+    } catch {
+      setError('Não foi possível abrir a mídia.');
+    }
+  }
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const loadHistory = useCallback(() => {
-    setLoading(true);
     setError(null);
     const filtered = filterLocalHistory(localJobs, {
       q: query.trim() || undefined,
@@ -280,7 +299,7 @@ export function HistoryView({
                     toCarouselItem(f, idx, item.status)
                   )
             )
-              .filter((c) => !c.fileName.toLowerCase().endsWith('.zip'))
+              .filter((c) => !(c.fileName ?? "").toLowerCase().endsWith('.zip'))
               .slice()
               .sort((a, b) => a.index - b.index);
 
@@ -347,7 +366,7 @@ export function HistoryView({
                             : 'text-[#5B5482] dark:text-[#A5A1C8]'
                         }`}
                       >
-                        {cleanNullableString(item.phase_label) || getPhaseLabel(item.status)}
+                        {missingItems.has(item.id) ? 'Mídia indisponível' : item.status === 'ready' ? 'Salvo na galeria' : item.status === 'failed' ? 'Falhou' : cleanNullableString(item.phase_label) || getPhaseLabel(item.status)}
                       </span>
                     </div>
                   </div>
@@ -355,7 +374,7 @@ export function HistoryView({
 
                 {item.status === 'failed' && (item.error_code || cleanErrorMessage) && (
                   <p className="mt-2 text-xs text-rose-600 dark:text-rose-300">
-                    {getUserFacingErrorMessage(item.error_code, cleanErrorMessage, item.platform)}
+                    {getDisplayErrorMessage(item.error_code, cleanErrorMessage, item.platform, item.error_message_specific)}
                   </p>
                 )}
 
@@ -400,11 +419,7 @@ export function HistoryView({
                               <button
                                 type="button"
                                 onClick={() =>
-                                  void nativeBridge.openMedia({
-                                    uri: c.mediaUri || undefined,
-                                    filePath: c.filePath || undefined,
-                                    mimeType: c.mimeType,
-                                  })
+                                  void openHistoryMedia(item.id, c)
                                 }
                                 className="min-h-[36px] rounded-xl border border-[#7C5CFF]/25 px-2.5 text-xs font-medium text-[#4C3F91] dark:text-[#E0DBFF]"
                               >
@@ -471,11 +486,7 @@ export function HistoryView({
                         <button
                           type="button"
                           onClick={() =>
-                            void nativeBridge.openMedia({
-                              uri: primaryItem.mediaUri || undefined,
-                              filePath: primaryItem.filePath || undefined,
-                              mimeType: primaryItem.mimeType,
-                            })
+                            void openHistoryMedia(item.id, primaryItem)
                           }
                           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#7C5CFF]/25 bg-[#7C5CFF]/10 px-3 text-xs font-medium text-[#4C3F91] transition hover:bg-[#7C5CFF]/20 dark:text-[#E0DBFF]"
                         >
@@ -519,17 +530,23 @@ export function HistoryView({
                   <button
                     type="button"
                     onClick={() => void handleCopy(item)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#7C5CFF]/25 bg-[#7C5CFF]/10 px-3 text-xs font-medium text-[#4C3F91] transition hover:bg-[#7C5CFF]/20 dark:text-[#E0DBFF]"
+                    aria-label={copiedId === item.id ? 'URL copiada' : 'Copiar URL'}
+                    title={copiedId === item.id ? 'URL copiada' : 'Copiar URL'}
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#7C5CFF]/25 bg-[#7C5CFF]/10 px-3 text-xs font-medium text-[#4C3F91] transition hover:bg-[#7C5CFF]/20 dark:text-[#E0DBFF]"
                   >
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{copiedId === item.id ? 'Copiado!' : 'Copiar URL'}</span>
+                    {copiedId === item.id ? (
+                      <Check className="h-4 w-4 text-emerald-500" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-4 w-4" aria-hidden="true" />
+                    )}
                   </button>
 
                   <button
                     type="button"
                     onClick={() => void handleDelete(item)}
                     aria-label="Remover do histórico"
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#7C5CFF]/25 px-3 text-xs font-medium text-[#5B5482] transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-500 dark:text-[#A5A1C8] dark:hover:text-rose-300"
+                    title="Remover do histórico"
+                    className="ml-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#7C5CFF]/25 px-3 text-xs font-medium text-[#5B5482] transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-500 dark:text-[#A5A1C8] dark:hover:text-rose-300"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>

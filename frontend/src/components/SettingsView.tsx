@@ -21,7 +21,7 @@ import type {
   UpdateChannel,
   UserSettings,
 } from '../types/api';
-import { sanitizeDiagnosticText } from '../utils/errorContract';
+import { getUserFacingErrorMessage, sanitizeDiagnosticText } from '../utils/errorContract';
 import { formatBytes, formatDateTime, formatMs } from '../utils/format';
 
 type ManagedAccountPlatform = 'instagram' | 'reddit' | 'threads';
@@ -68,6 +68,7 @@ export function SettingsView({
   const [notice, setNotice] = useState<string | null>(null);
 
   const [sessions, setSessions] = useState<PlatformSessionInfo[]>([]);
+  const [vaultDegraded, setVaultDegraded] = useState(false);
   const [cacheClearing, setCacheClearing] = useState(false);
 
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
@@ -77,8 +78,9 @@ export function SettingsView({
 
   const loadSessions = useCallback(async () => {
     if (!isNativeAndroid) return;
-    const list = await nativeBridge.getPlatformSessions();
-    setSessions(list);
+    const accountState = await nativeBridge.getPlatformSessions();
+    setSessions(accountState.sessions);
+    setVaultDegraded(accountState.vaultDegraded);
   }, [isNativeAndroid]);
 
   const loadDiagnostics = useCallback(async () => {
@@ -524,6 +526,7 @@ export function SettingsView({
 
         <p className="text-xs text-[#5B5482] dark:text-[#A5A1C8]">Mídias públicas não exigem login.</p>
 
+        {vaultDegraded && <p role="status">Sessões disponíveis apenas enquanto o app estiver aberto.</p>}
         <div className="space-y-3">
           {ACCOUNT_PLATFORMS.map((account) => {
             const session = sessions.find((s) => s.platform === account.id);
@@ -639,6 +642,13 @@ export function SettingsView({
 
         {diagnosticsOpen && (
           <div className="border-t border-[#7C5CFF]/15 px-4 pb-4 pt-3">
+            <p className="mb-3 text-sm">
+              {diagReport?.errorCode
+                ? getUserFacingErrorMessage(diagReport.errorCode, null, diagReport.platform)
+                : 'Nenhuma falha registrada.'}
+            </p>
+            <details>
+            <summary className="mb-3 cursor-pointer text-sm font-semibold">Detalhes técnicos</summary>
             <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
               <div>
                 <dt className="text-[#5B5482] dark:text-[#A5A1C8]">Plataforma</dt>
@@ -786,6 +796,7 @@ export function SettingsView({
                 </>
               )}
             </button>
+            </details>
           </div>
         )}
       </section>

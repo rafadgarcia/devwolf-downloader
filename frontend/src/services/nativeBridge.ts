@@ -233,6 +233,7 @@ export interface DevwolfNativePlugin {
   }>;
   getPlatformSessions(): Promise<{
     sessions: PlatformSessionInfo[];
+    vaultDegraded?: boolean;
   }>;
   savePlatformSession(opts: {
     platform: string;
@@ -262,6 +263,7 @@ export interface DevwolfNativePlugin {
     listenerFunc: (event: AppUpdateProgressEvent) => void
   ): Promise<PluginListenerHandle>;
   getAppUpdateState(): Promise<AppUpdateState>;
+  setSystemBarsTheme(opts: { theme: 'dark' | 'light' }): Promise<{ applied: boolean }>;
   checkAppUpdate(opts: { includePreReleases: boolean }): Promise<AppUpdateState>;
   downloadAppUpdate(): Promise<AppUpdateState>;
   cancelAppUpdateDownload(): Promise<{ cancelled: boolean }>;
@@ -622,13 +624,13 @@ export const nativeBridge = {
     return DevwolfNative.openPlatformLoginWebView(opts);
   },
 
-  async getPlatformSessions(): Promise<PlatformSessionInfo[]> {
-    if (!isNativePlatform()) return [];
+  async getPlatformSessions(): Promise<{ sessions: PlatformSessionInfo[]; vaultDegraded: boolean }> {
+    if (!isNativePlatform()) return { sessions: [], vaultDegraded: false };
     try {
       const res = await DevwolfNative.getPlatformSessions();
-      return Array.isArray(res?.sessions) ? res.sessions : [];
+      return { sessions: Array.isArray(res?.sessions) ? res.sessions : [], vaultDegraded: res?.vaultDegraded === true };
     } catch {
-      return [];
+      return { sessions: [], vaultDegraded: false };
     }
   },
 
@@ -670,6 +672,16 @@ export const nativeBridge = {
     return () => {
       void handle.remove();
     };
+  },
+
+  /** Pinta a barra de status/navegação do Android conforme o tema da interface. */
+  async setSystemBarsTheme(theme: 'dark' | 'light'): Promise<void> {
+    if (!isNativePlatform()) return;
+    try {
+      await DevwolfNative.setSystemBarsTheme({ theme });
+    } catch {
+      // Versões antigas do app nativo não têm o método; mantém as barras padrão.
+    }
   },
 
   // ---- Atualizações do app (GitHub Releases) ----

@@ -54,3 +54,13 @@ gh release create $TAG --prerelease --title "Devwolf Downloader $TAG" --notes-fi
 ```
 
 O app escolhe o asset pelo **nome do arquivo**, por isso os APKs são copiados com o nome no padrão antes do upload.
+
+
+## Validação em aparelho antes da próxima release
+
+- Atualize por cima da rc.13 e confirme que o Android aceita a assinatura e preserva as sessões e o histórico.
+- Envie um link ao app fechado pelo compartilhamento do Android. Durante o download, abra Ajustes, limpe o cache, volte ao download e confirme que a mídia chega à Galeria.
+- Tente baixar a mesma mídia e confira se só há um aviso com **Abrir**, que some depois de quatro segundos. Apague a mídia pela Galeria, volte ao histórico e confira a mensagem ao tentar abrir.
+- Abra a tela de contas com fonte ampliada e TalkBack, conferindo o foco nos botões **Conectar** e **Logout**.
+
+O workflow de tags confere a versão, a assinatura e se o commit inclui a tag anterior antes de publicar os APKs.

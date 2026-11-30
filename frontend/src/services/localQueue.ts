@@ -54,6 +54,40 @@ function normalizeEngineForPlatform(engine?: string | null, platform?: string | 
   return cleaned;
 }
 
+function asString(value: unknown, fallback = ''): string {
+  return typeof value === 'string' ? value : fallback;
+}
+
+/**
+ * Garante os campos obrigatórios de arquivos/itens persistidos: um único item incompleto
+ * (versão antiga, gravação interrompida) não pode derrubar a renderização do app.
+ */
+function sanitizeStoredFiles(files: unknown): JobResponse['files'] {
+  if (!Array.isArray(files)) return [];
+  return files
+    .filter((f): f is Record<string, unknown> => Boolean(f) && typeof f === 'object')
+    .map((f, idx) => ({
+      ...(f as unknown as JobResponse['files'][number]),
+      id: asString(f.id, `file_${idx + 1}`),
+      filename: asString(f.filename, asString(f.fileName, `arquivo_${idx + 1}`)),
+      mime_type: asString(f.mime_type, asString(f.mimeType)),
+      size_bytes: typeof f.size_bytes === 'number' ? f.size_bytes : 0,
+    }));
+}
+
+function sanitizeStoredItems(items: unknown): NonNullable<JobResponse['items']> {
+  if (!Array.isArray(items)) return [];
+  return items
+    .filter((i): i is Record<string, unknown> => Boolean(i) && typeof i === 'object')
+    .map((i, idx) => ({
+      ...(i as unknown as NonNullable<JobResponse['items']>[number]),
+      id: asString(i.id, `item_${idx + 1}`),
+      index: typeof i.index === 'number' ? i.index : idx + 1,
+      fileName: asString(i.fileName, asString(i.filename, `arquivo_${idx + 1}`)),
+      mimeType: asString(i.mimeType, asString(i.mime_type)),
+    }));
+}
+
 function sanitizeStoredJob(job: JobResponse): JobResponse {
   const platform = cleanNullableString(job.platform) ?? 'instagram';
   const engine = normalizeEngineForPlatform(
@@ -74,6 +108,8 @@ function sanitizeStoredJob(job: JobResponse): JobResponse {
     error_message: cleanNullableString(job.error_message),
     technical_reason: cleanNullableString(job.technical_reason),
     thumbnail_data_url: cleanNullableString(job.thumbnail_data_url),
+    files: sanitizeStoredFiles(job.files),
+    items: sanitizeStoredItems(job.items),
   };
 }
 
@@ -84,7 +120,11 @@ function readStoredJobs(): JobResponse[] {
       window.localStorage.getItem(LEGACY_LOCAL_QUEUE_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as JobResponse[]).map(sanitizeStoredJob) : [];
+    return Array.isArray(parsed)
+      ? (parsed as JobResponse[])
+          .filter((j) => Boolean(j) && typeof j === 'object' && typeof j.id === 'string')
+          .map(sanitizeStoredJob)
+      : [];
   } catch {
     return [];
   }
@@ -331,6 +371,9 @@ export function applyLocalProgressToJob(
     from_share_intent: existing?.from_share_intent ?? false,
     error_code: errorCode,
     error_message: cleanNullableString(errorMessage),
+    error_message_specific: Boolean(
+      event.errorMessageSpecific ?? (event.error ? false : existing?.error_message_specific)
+    ),
     technical_reason:
       cleanNullableString(event.technicalReason) ??
       cleanNullableString(existing?.technical_reason),
@@ -393,6 +436,7 @@ export function snapshotToJobResponse(snapshot: LocalDownloadSnapshot): JobRespo
     keep_original: snapshot.keepOriginal ?? false,
     error_code: errorCode,
     error_message: cleanNullableString(errorMessage),
+    error_message_specific: Boolean(snapshot.errorMessageSpecific),
     technical_reason: cleanNullableString(snapshot.technicalReason),
     metrics: snapshot.metrics ?? null,
     thumbnail_data_url:
@@ -553,6 +597,7 @@ export function localJobToHistoryItem(job: JobResponse): HistoryItem {
     status_mode: job.status_mode,
     error_code: cleanNullableString(job.error_code),
     error_message: cleanNullableString(job.error_message),
+    error_message_specific: Boolean(job.error_message_specific),
     created_at: job.created_at,
     completed_at: job.completed_at,
     thumbnail_data_url:

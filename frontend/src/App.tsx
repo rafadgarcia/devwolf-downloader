@@ -87,7 +87,7 @@ export function App() {
   );
   const [submitting, setSubmitting] = useState(false);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
-  const statusNoticeTimeoutRef = useRef<number | null>(null);
+  const [duplicateToast, setDuplicateToast] = useState<{ job: JobResponse } | null>(null);
   const [multiCandidates, setMultiCandidates] = useState<ParsedPlatformUrl[]>([]);
   const [focusAccountPlatform, setFocusAccountPlatform] = useState<string | null>(null);
   const [scrollToAccounts, setScrollToAccounts] = useState(false);
@@ -114,24 +114,10 @@ export function App() {
   const { job: activeJob, setActiveJob, engineSwitchNotice } = useJobProgress(null);
 
   useEffect(() => {
-    if (statusNoticeTimeoutRef.current !== null) {
-      window.clearTimeout(statusNoticeTimeoutRef.current);
-      statusNoticeTimeoutRef.current = null;
-    }
-    if (!statusNotice) return;
-
-    statusNoticeTimeoutRef.current = window.setTimeout(() => {
-      setStatusNotice(null);
-      statusNoticeTimeoutRef.current = null;
-    }, 4000);
-
-    return () => {
-      if (statusNoticeTimeoutRef.current !== null) {
-        window.clearTimeout(statusNoticeTimeoutRef.current);
-        statusNoticeTimeoutRef.current = null;
-      }
-    };
-  }, [statusNotice]);
+    if (!duplicateToast) return;
+    const timeout = window.setTimeout(() => setDuplicateToast(null), 4000);
+    return () => window.clearTimeout(timeout);
+  }, [duplicateToast]);
 
   const navigateToTab = useCallback((tab: NavTab) => {
     if (activeTabRef.current === tab) return;
@@ -223,6 +209,7 @@ export function App() {
     } else {
       root.classList.add('dark');
     }
+    void nativeBridge.setSystemBarsTheme(settings.theme === 'light' ? 'light' : 'dark');
   }, [settings.theme]);
 
   const startJob = useCallback(
@@ -253,7 +240,8 @@ export function App() {
             setActiveJob(existingJob);
             navigateToTab('home');
             setAddLinkOpen(false);
-            setStatusNotice('Esta mídia já foi baixada e ainda existe na sua Galeria.');
+            setStatusNotice(null);
+            setDuplicateToast({ job: existingJob });
             return;
           }
         }
@@ -720,12 +708,16 @@ export function App() {
 
       <HowToDownloadModal open={howToOpen} onClose={() => setHowToOpen(false)} />
 
-      {statusNotice && (
-        <div role="status" className="fixed bottom-24 left-4 right-4 z-50 mx-auto max-w-lg rounded-2xl border border-[#7C5CFF]/30 bg-[#17132E] px-4 py-3 text-sm text-white shadow-xl">
-          <div className="flex items-center justify-between gap-3">
-            <span>{statusNotice}</span>
-            <button type="button" aria-label="Fechar aviso" className="shrink-0 rounded-lg px-2 py-1" onClick={() => setStatusNotice(null)}>Fechar</button>
-          </div>
+      {duplicateToast && (
+        <div role="status" className="fixed bottom-24 left-4 right-4 z-50 mx-auto flex max-w-lg items-center justify-between gap-3 rounded-2xl bg-[#17132E] px-4 py-3 text-sm text-white shadow-xl">
+          <span>Esta mídia já foi baixada e ainda existe na sua Galeria.</span>
+          <button type="button" className="min-h-11 px-2 font-semibold" onClick={() => {
+            const { uris, filePaths } = extractJobMediaLocations(duplicateToast.job);
+            setDuplicateToast(null);
+            void nativeBridge.openMedia({ uri: uris[0], filePath: filePaths[0] })
+              .then((opened) => { if (!opened) setStatusNotice('Não foi possível abrir a mídia.'); })
+              .catch(() => setStatusNotice('Não foi possível abrir a mídia.'));
+          }}>Abrir</button>
         </div>
       )}
 
