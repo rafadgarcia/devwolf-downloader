@@ -81,7 +81,7 @@ jobs:
       - name: Prepare Android release signing
         shell: bash
         env:
-          ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          ANDROID_RELEASE_KEYSTORE_BASE64: ${{ github.event_name == 'push' && secrets.ANDROID_RELEASE_KEYSTORE_BASE64 || '' }}
           ANDROID_RELEASE_STORE_PASSWORD: ${{ github.event_name == 'push' && secrets.ANDROID_RELEASE_STORE_PASSWORD || '' }}
           ANDROID_RELEASE_KEY_ALIAS: ${{ github.event_name == 'push' && secrets.ANDROID_RELEASE_KEY_ALIAS || '' }}
           ANDROID_RELEASE_KEY_PASSWORD: ${{ github.event_name == 'push' && secrets.ANDROID_RELEASE_KEY_PASSWORD || '' }}

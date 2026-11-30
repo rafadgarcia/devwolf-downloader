@@ -111,3 +111,9 @@ Checklist de acompanhamento do projeto.
 
 - [x] Atualizar a versão para 3.0.0-rc.12 (versionCode 30012) e registrar as mudanças no changelog.
 - [ ] Gerar APKs com assinatura compatível com a versão anterior e publicar o pré-release.
+
+## Etapa 16 — Revisão e polimento
+
+- [x] Proteger a ponte Android, adicionar recuperação do cofre e da interface e preservar mensagens específicas.
+- [x] Ajustar títulos e tema das barras do sistema e separar trechos de contas, miniaturas e carrosséis.
+- [ ] Validar a recuperação do cofre, o SAF e as mudanças de tema em aparelho real.

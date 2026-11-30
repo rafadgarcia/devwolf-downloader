@@ -32,12 +32,12 @@ export function EnginesView({
 
   const loadAll = useCallback(async () => {
     setLoading(true);
-    const [status, sessions] = await Promise.all([
+    const [status, accounts] = await Promise.all([
       nativeBridge.getLocalEngineStatus(),
-      isNativeAndroid ? nativeBridge.getPlatformSessions() : Promise.resolve([]),
+      isNativeAndroid ? nativeBridge.getPlatformSessions() : Promise.resolve({ sessions: [] }),
     ]);
     setEngineStatus(status);
-    setInstagramConfigured(sessions.some((s) => s.platform === 'instagram' && s.configured));
+    setInstagramConfigured(accounts.sessions.some((s) => s.platform === 'instagram' && s.configured));
     setLoading(false);
   }, [isNativeAndroid]);
 

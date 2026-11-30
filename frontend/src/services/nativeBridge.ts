@@ -228,6 +228,7 @@ export interface DevwolfNativePlugin {
   }>;
   getPlatformSessions(): Promise<{
     sessions: PlatformSessionInfo[];
+    vaultDegraded?: boolean;
   }>;
   savePlatformSession(opts: {
     platform: string;
@@ -613,13 +614,13 @@ export const nativeBridge = {
     return DevwolfNative.openPlatformLoginWebView(opts);
   },
 
-  async getPlatformSessions(): Promise<PlatformSessionInfo[]> {
-    if (!isNativePlatform()) return [];
+  async getPlatformSessions(): Promise<{ sessions: PlatformSessionInfo[]; vaultDegraded: boolean }> {
+    if (!isNativePlatform()) return { sessions: [], vaultDegraded: false };
     try {
       const res = await DevwolfNative.getPlatformSessions();
-      return Array.isArray(res?.sessions) ? res.sessions : [];
+      return { sessions: Array.isArray(res?.sessions) ? res.sessions : [], vaultDegraded: res?.vaultDegraded === true };
     } catch {
-      return [];
+      return { sessions: [], vaultDegraded: false };
     }
   },
 

@@ -2,6 +2,12 @@
 
 Todas as mudanças notáveis do projeto são registradas neste arquivo.
 
+## [Não lançado]
+
+- Adiciona recuperação da interface, preserva mensagens específicas do Android no histórico e melhora os títulos na tela inicial.
+- Restringe o acesso a arquivos pela ponte Android e indica em Ajustes quando as sessões estão disponíveis apenas em memória.
+- Usa a chave de release somente nos builds de push da main e de tags.
+
 ## [3.0.0-rc.12] — Bolha flutuante, Pinterest, Instagram e imagens do YouTube
 
 ### Adicionado

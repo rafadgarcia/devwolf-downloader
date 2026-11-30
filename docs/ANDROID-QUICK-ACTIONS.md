@@ -29,3 +29,5 @@ Para WhatsApp Business, escolha manualmente a pasta `Statuses` da instalação c
 - A bolha começa desligada. A árvore Status é escolhida sob demanda, sem varredura do armazenamento.
 
 `npm run build` passou. `gradlew testDebugUnitTest assembleDebug` passou com JDK 21 portátil. APK universal gerado: `android/app/build/outputs/apk/debug/app-universal-debug.apk`. A validação em aparelho ainda é necessária para o diálogo de sobreposição, posicionamento, acesso ao provedor SAF da pasta oculta `.Statuses` e publicação no MediaStore.
+
+A ponte confere a permissão de leitura e se o documento pertence à árvore vinculada antes de gerar miniaturas ou importar. A cópia é interrompida assim que ultrapassa 500 MB.
