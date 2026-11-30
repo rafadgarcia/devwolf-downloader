@@ -106,3 +106,10 @@ Checklist de acompanhamento do projeto.
 - [x] Seção **Ajustes → Atualizações** (`AppUpdatesSection.tsx`) com retomada da instalação após conceder "Instalar apps desconhecidos"
 - [ ] Tornar o repositório público e publicar um release com assets no padrão `devwolf-downloader-<tag>-<abi>-release.apk`
 - [ ] Validar em aparelho real (permissão, instalador, APK mantido após cancelar a instalação)
+
+## Etapa 16 — v3.0.0-rc.14
+
+- [x] Simplificar Contas e Sessões, remover Modo Status da interface e limpar APKs obsoletos.
+- [x] Fazer avisos de status desaparecerem automaticamente após quatro segundos.
+- [x] Atualizar versão para 3.0.0-rc.14 (versionCode 30014), testar frontend e Android, e sincronizar Capacitor.
+- [ ] Publicar pré-release e APKs assinados pelo GitHub Actions.

@@ -2,6 +2,20 @@
 
 Todas as mudanças notáveis do projeto são registradas neste arquivo.
 
+## [3.0.0-rc.14] — Contas simplificadas, limpeza de APKs e avisos temporários
+
+### Alterado
+- Padroniza as sessões de Instagram, Reddit e Threads com os botões **Conectar** e **Logout** lado a lado, removendo descrições extensas e a entrada manual de cookies.
+- Remove da interface o Modo Status do WhatsApp e o corte de vídeos longos; downloads ignoram preferências antigas desse modo.
+- **Ajustes → Limpar cache** remove APKs de atualização obsoletos e preserva uma atualização atual que ainda aguarda instalação.
+- Avisos de status desaparecem automaticamente após quatro segundos.
+
+## [3.0.0-rc.13] — Robustez da ponte Android e polimento da interface
+
+- Adiciona recuperação da interface, preserva mensagens específicas do Android no histórico e melhora os títulos na tela inicial.
+- Restringe o acesso a arquivos pela ponte Android e indica em Ajustes quando as sessões estão disponíveis apenas em memória.
+- Usa a chave de release somente nos builds de push da main e de tags.
+
 ## [3.0.0-rc.12] — Bolha flutuante, Pinterest, Instagram e imagens do YouTube
 
 ### Adicionado

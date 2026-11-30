@@ -87,6 +87,7 @@ export function App() {
   );
   const [submitting, setSubmitting] = useState(false);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const statusNoticeTimeoutRef = useRef<number | null>(null);
   const [multiCandidates, setMultiCandidates] = useState<ParsedPlatformUrl[]>([]);
   const [focusAccountPlatform, setFocusAccountPlatform] = useState<string | null>(null);
   const [scrollToAccounts, setScrollToAccounts] = useState(false);
@@ -111,6 +112,26 @@ export function App() {
   };
 
   const { job: activeJob, setActiveJob, engineSwitchNotice } = useJobProgress(null);
+
+  useEffect(() => {
+    if (statusNoticeTimeoutRef.current !== null) {
+      window.clearTimeout(statusNoticeTimeoutRef.current);
+      statusNoticeTimeoutRef.current = null;
+    }
+    if (!statusNotice) return;
+
+    statusNoticeTimeoutRef.current = window.setTimeout(() => {
+      setStatusNotice(null);
+      statusNoticeTimeoutRef.current = null;
+    }, 4000);
+
+    return () => {
+      if (statusNoticeTimeoutRef.current !== null) {
+        window.clearTimeout(statusNoticeTimeoutRef.current);
+        statusNoticeTimeoutRef.current = null;
+      }
+    };
+  }, [statusNotice]);
 
   const navigateToTab = useCallback((tab: NavTab) => {
     if (activeTabRef.current === tab) return;
