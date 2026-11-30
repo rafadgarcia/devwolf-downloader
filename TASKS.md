@@ -110,9 +110,9 @@ Checklist de acompanhamento do projeto.
 ## Etapa 15 — v3.0.0-rc.12
 
 - [x] Atualizar a versão para 3.0.0-rc.12 (versionCode 30012) e registrar as mudanças no changelog.
-- [ ] Gerar APKs com assinatura compatível com a versão anterior e publicar o pré-release.
+- [x] Gerar APKs com assinatura compatível com a versão anterior e publicar o pré-release.
 
-## Etapa 16 — Revisão e polimento
+## Etapa 16 — v3.0.0-rc.13: Revisão e polimento
 
 - [x] Proteger a ponte Android, adicionar recuperação do cofre e da interface e preservar mensagens específicas.
 - [x] Ajustar títulos e tema das barras do sistema e separar trechos de contas, miniaturas e carrosséis.

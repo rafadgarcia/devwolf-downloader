@@ -2,7 +2,7 @@
 
 Todas as mudanças notáveis do projeto são registradas neste arquivo.
 
-## [Não lançado]
+## [3.0.0-rc.13] — Robustez da ponte Android e polimento da interface
 
 - Adiciona recuperação da interface, preserva mensagens específicas do Android no histórico e melhora os títulos na tela inicial.
 - Restringe o acesso a arquivos pela ponte Android e indica em Ajustes quando as sessões estão disponíveis apenas em memória.
