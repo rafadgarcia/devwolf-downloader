@@ -2,7 +2,7 @@
 
 Todas as mudanças notáveis do projeto são registradas neste arquivo.
 
-## [Não lançado] — Bolha flutuante, vídeo do Pinterest e Stories/fotos do Instagram
+## [3.0.0-rc.12] — Bolha flutuante, Pinterest, Instagram e imagens do YouTube
 
 ### Adicionado
 - **Imagens do YouTube (`GalleryDlLocalResolver.kt`, `EngineRouter.kt`, `url.ts`)**: posts da comunidade (`youtube.com/post/<id>` e `.../community?lb=<id>`) baixam todas as imagens anexadas em resolução original (inclusive GIF), na ordem do post. Em links de vídeo, escolher o formato **Foto** baixa a miniatura na maior resolução disponível. O `yt-dlp` continua cuidando dos vídeos; posts só de texto retornam uma mensagem clara.

@@ -106,3 +106,8 @@ Checklist de acompanhamento do projeto.
 - [x] Seção **Ajustes → Atualizações** (`AppUpdatesSection.tsx`) com retomada da instalação após conceder "Instalar apps desconhecidos"
 - [ ] Tornar o repositório público e publicar um release com assets no padrão `devwolf-downloader-<tag>-<abi>-release.apk`
 - [ ] Validar em aparelho real (permissão, instalador, APK mantido após cancelar a instalação)
+
+## Etapa 15 — v3.0.0-rc.12
+
+- [x] Atualizar a versão para 3.0.0-rc.12 (versionCode 30012) e registrar as mudanças no changelog.
+- [ ] Gerar APKs com assinatura compatível com a versão anterior e publicar o pré-release.
