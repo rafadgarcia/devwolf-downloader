@@ -107,6 +107,9 @@ dependencies {
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0"
     implementation "com.squareup.okhttp3:okhttp:4.12.0"
     implementation "org.jsoup:jsoup:1.18.3"
+    implementation("org.mp4parser:muxer:1.9.56") {
+        exclude group: "junit", module: "junit"
+    }
 
     // Local yt-dlp + FFmpeg + aria2c engine
     implementation "io.github.junkfood02.youtubedl-android:library:$youtubedlAndroidVersion"

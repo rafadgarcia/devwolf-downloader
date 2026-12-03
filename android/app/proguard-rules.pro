@@ -16,6 +16,9 @@
 -keep class com.yausername.** { *; }
 -dontwarn com.yausername.**
 
+# MP4Parser instantiates box classes by name from its parser properties.
+-keep class org.mp4parser.boxes.** { *; }
+
 # Keep Jackson (used via reflection by YoutubeDLUpdater for GitHub Releases JSON & VideoInfo mappers)
 -keep class com.fasterxml.jackson.** { *; }
 -keep @com.fasterxml.jackson.annotation.** class * { *; }

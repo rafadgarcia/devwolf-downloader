@@ -780,7 +780,18 @@ class DevwolfDownloadService : Service() {
                             val procStart = System.currentTimeMillis()
                             preparedFiles = prepareYtdlpFiles(
                                 rawFiles = if (currentPlatform == "twitter") {
-                                    rawFiles.map(TwitterVideoRemuxer::remuxIfNeeded)
+                                    rawFiles.map { file ->
+                                        try {
+                                            TwitterVideoRemuxer.remuxIfNeeded(file)
+                                        } catch (error: Exception) {
+                                            throw ResolverException(
+                                                DevwolfErrorCode.EXTRACTION_FAILED,
+                                                userMessage = "Não foi possível preparar o vídeo do X para reprodução.",
+                                                technicalReason = error.message,
+                                                cause = error,
+                                            )
+                                        }
+                                    }
                                 } else {
                                     rawFiles
                                 },
