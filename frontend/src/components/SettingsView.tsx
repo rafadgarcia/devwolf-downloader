@@ -12,13 +12,13 @@ import {
 } from 'lucide-react';
 import { nativeBridge } from '../services/nativeBridge';
 import { AppUpdatesSection } from './AppUpdatesSection';
+import { YtdlpUpdatesSection } from './YtdlpUpdatesSection';
 import type {
   DiagnosticsReport,
   JobResponse,
   PlatformSessionInfo,
   QualityOption,
   ThemeMode,
-  UpdateChannel,
   UserSettings,
 } from '../types/api';
 import { getUserFacingErrorMessage, sanitizeDiagnosticText } from '../utils/errorContract';
@@ -389,59 +389,6 @@ export function SettingsView({
         <div className="flex items-center justify-between gap-4 p-4">
           <div>
             <p className="text-sm font-semibold text-[#1E1940] dark:text-[#F5F3FF]">
-              Atualização automática do yt-dlp
-            </p>
-            <p className="text-xs text-[#5B5482] dark:text-[#A5A1C8]">
-              Atualiza o motor sozinho a cada 24 h, sem downloads ativos. Desligado, só pela aba Motores
-            </p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-label="Atualização automática do yt-dlp"
-            aria-checked={settings.auto_update_engines}
-            disabled={savingKey === 'auto_update_engines'}
-            onClick={() =>
-              void patch('auto_update_engines', {
-                auto_update_engines: !settings.auto_update_engines,
-              })
-            }
-            className={toggleClass(settings.auto_update_engines)}
-          >
-            {settings.auto_update_engines ? 'ON' : 'OFF'}
-          </button>
-        </div>
-
-        <div className="flex items-center justify-between gap-4 p-4">
-          <div>
-            <label
-              htmlFor="setting-update-channel"
-              className="text-sm font-semibold text-[#1E1940] dark:text-[#F5F3FF]"
-            >
-              Canal de atualização do yt-dlp
-            </label>
-            <p className="text-xs text-[#5B5482] dark:text-[#A5A1C8]">
-              Stable (recomendado) ou Nightly (correções recentes)
-            </p>
-          </div>
-          <select
-            id="setting-update-channel"
-            value={settings.update_channel}
-            onChange={(e) =>
-              void patch('update_channel', {
-                update_channel: e.target.value as UpdateChannel,
-              })
-            }
-            className="min-h-[44px] rounded-xl border border-[#7C5CFF]/25 bg-white/80 px-3 text-xs font-medium text-[#1E1940] outline-none dark:bg-[#0D0B1E]/80 dark:text-[#E0DBFF]"
-          >
-            <option value="stable">Stable</option>
-            <option value="nightly">Nightly</option>
-          </select>
-        </div>
-
-        <div className="flex items-center justify-between gap-4 p-4">
-          <div>
-            <p className="text-sm font-semibold text-[#1E1940] dark:text-[#F5F3FF]">
               Aviso de download concluído
             </p>
             <p className="text-xs text-[#5B5482] dark:text-[#A5A1C8]">
@@ -614,6 +561,10 @@ export function SettingsView({
         isNativeAndroid={isNativeAndroid}
         onUpdateSettings={onUpdateSettings}
       />
+
+      {isNativeAndroid && (
+        <YtdlpUpdatesSection settings={settings} onUpdateSettings={onUpdateSettings} />
+      )}
 
       {/* Área de Diagnóstico e Performance (colapsável) */}
       <section className="dw-glass-card rounded-3xl">

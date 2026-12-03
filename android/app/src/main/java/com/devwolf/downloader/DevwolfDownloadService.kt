@@ -779,22 +779,7 @@ class DevwolfDownloadService : Service() {
 
                             val procStart = System.currentTimeMillis()
                             preparedFiles = prepareYtdlpFiles(
-                                rawFiles = if (currentPlatform == "twitter") {
-                                    rawFiles.map { file ->
-                                        try {
-                                            TwitterVideoRemuxer.remuxIfNeeded(file)
-                                        } catch (error: Exception) {
-                                            throw ResolverException(
-                                                DevwolfErrorCode.EXTRACTION_FAILED,
-                                                userMessage = "Não foi possível preparar o vídeo do X para reprodução.",
-                                                technicalReason = error.message,
-                                                cause = error,
-                                            )
-                                        }
-                                    }
-                                } else {
-                                    rawFiles
-                                },
+                                rawFiles = rawFiles,
                                 ytdlpMeta = ytdlpMeta,
                             )
                             processingMs += (System.currentTimeMillis() - procStart)
@@ -855,7 +840,38 @@ class DevwolfDownloadService : Service() {
                 }
             }
 
-            val finalPrepared = preparedFiles ?: throw (lastFailure ?: ResolverException(DevwolfErrorCode.EXTRACTION_FAILED))
+            val selectedFiles = preparedFiles ?: throw (lastFailure ?: ResolverException(DevwolfErrorCode.EXTRACTION_FAILED))
+            val finalPrepared = if (currentPlatform == "twitter" && activeEngineName == "yt-dlp") {
+                val remuxStart = System.currentTimeMillis()
+                val remuxedFiles = selectedFiles.map { item ->
+                    val file = try {
+                        TwitterVideoRemuxer.remuxIfNeeded(item.file)
+                    } catch (error: Exception) {
+                        throw ResolverException(
+                            DevwolfErrorCode.EXTRACTION_FAILED,
+                            userMessage = "O vídeo do X foi baixado, mas não pôde ser preparado para reprodução.",
+                            technicalReason = error.message,
+                            strategyUsed = "TwitterMp4Remux",
+                            cause = error,
+                        )
+                    }
+                    if (file == item.file) {
+                        item
+                    } else {
+                        item.copy(
+                            file = file,
+                            durationSeconds = item.durationSeconds ?: MediaStoreHelper.readVideoPreview {
+                                StatusModeProcessor.probeDurationLightweight(file)
+                            },
+                            baseNameHint = item.baseNameHint ?: item.file.nameWithoutExtension,
+                        )
+                    }
+                }
+                processingMs += System.currentTimeMillis() - remuxStart
+                remuxedFiles
+            } else {
+                selectedFiles
+            }
 
             val totalPrepBytes = finalPrepared.sumOf { it.file.length() }
             currentSnapshot = buildSnapshot(

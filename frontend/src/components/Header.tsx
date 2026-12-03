@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import {
   ArrowLeft,
-  Cpu,
   Download,
   HelpCircle,
   Home,
@@ -12,7 +11,7 @@ import {
   Zap,
 } from 'lucide-react';
 
-export type NavTab = 'home' | 'history' | 'statuses' | 'engines' | 'settings';
+export type NavTab = 'home' | 'history' | 'statuses' | 'settings';
 
 interface HeaderProps {
   activeTab: NavTab;
@@ -26,7 +25,6 @@ const VIEW_TITLES: Record<NavTab, string> = {
   home: 'Devwolf',
   history: 'Baixados',
   statuses: 'WhatsApp Status',
-  engines: 'Motores',
   settings: 'Configurações',
 };
 
@@ -243,19 +241,6 @@ export function Header({
                   <span>WhatsApp Status</span>
                 </button>
               )}
-
-              <button
-                type="button"
-                onClick={() => handleMenuAction(() => onNavigate('engines'))}
-                className={`min-h-[44px] w-full rounded-xl px-3 py-2 text-left text-sm font-medium transition ${
-                  activeTab === 'engines'
-                    ? 'bg-[#7C5CFF]/15 text-[#5E43F3] dark:text-[#C4B5FD]'
-                    : 'text-[#1E1940] hover:bg-[#7C5CFF]/12 dark:text-[#F5F3FF] dark:hover:bg-[#7C5CFF]/20'
-                }`}
-              >
-                <Cpu className="h-4 w-4 shrink-0 text-[#7C5CFF] dark:text-[#A78BFA]" aria-hidden="true" />
-                <span>Motores</span>
-              </button>
 
               <button
                 type="button"

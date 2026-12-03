@@ -44,7 +44,7 @@ enum class DevwolfErrorCode(
     ),
     EXTRACTOR_OUTDATED(
         isTerminal = false,
-        defaultMessagePtBr = "Motor de extração desatualizado. Atualize o motor na aba Motores.",
+        defaultMessagePtBr = "Motor de extração desatualizado. Atualize o yt-dlp em Configurações.",
     ),
     EXTRACTION_FAILED(
         isTerminal = false,
@@ -218,7 +218,7 @@ object ErrorClassifier {
 
             // Local runtime failures (missing FFmpeg/ffprobe binaries) must never look like removed media.
             YTDLP_LOCAL_RUNTIME_REGEX.containsMatchIn(lower) ->
-                DevwolfErrorCode.EXTRACTION_FAILED to "FFmpeg indisponível no dispositivo para processar esta mídia. Reinicie o app ou atualize o motor na aba Motores."
+                DevwolfErrorCode.EXTRACTION_FAILED to "FFmpeg indisponível no dispositivo para processar esta mídia. Reinicie o app ou atualize o yt-dlp em Configurações."
 
             // HTTP status codes are matched only with explicit context so numeric media IDs
             // (e.g. TikTok "7340429...") never trigger false terminal classifications.

@@ -6,9 +6,9 @@
 
 ## 1. Atualização do motor `yt-dlp`
 
-- O `LocalEngineManager` verifica atualizações automaticamente ~15 s após abrir o app e depois a cada 24 h (canal `Stable` por padrão; `Nightly` é opt-in na aba **Motores**).
+- O `LocalEngineManager` verifica atualizações automaticamente ~15 s após abrir o app e depois a cada 24 h (canal `Stable` por padrão; `Nightly` é opt-in em **Configurações → yt-dlp**).
 - A atualização só é aplicada quando **não há downloads ativos ou na fila**. Após atualizar, o binário é validado (`YoutubeDL.version`); se a validação falhar, o rollback para a versão anterior é automático.
-- Atualização (**Verificar / Atualizar agora**) e rollback manuais ficam na aba **Motores**.
+- Atualização (**Verificar / Atualizar agora**) e rollback manuais ficam em **Configurações → yt-dlp**.
 
 ## 2. Fila, histórico e arquivos temporários
 

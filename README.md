@@ -33,7 +33,7 @@ Para atualizar pelo próprio app, abra **Ajustes → Atualizações**. Ative **I
 | Usar a bolha flutuante | Ative o atalho nos Ajustes e conceda a permissão de sobreposição. Toque na bolha para ler um link copiado e encaminhá-lo ao app. |
 | Importar Status do WhatsApp | Abra **WhatsApp Status** pelo menu da tela inicial, autorize a pasta pelo seletor do Android e toque na mídia para salvar uma cópia. A tela trabalha com arquivos locais disponíveis na pasta selecionada. |
 | Conectar contas | Em **Contas e Sessões**, conecte Instagram, Reddit ou Threads quando um conteúdo autorizado exigir sessão. Use **Logout** para revogar a sessão salva. |
-| Atualizar o motor | A tela **Motores** permite consultar a versão do yt-dlp, escolher o canal Stable ou Nightly, atualizar e voltar à versão anterior. |
+| Atualizar o motor | Em **Configurações → yt-dlp**, é possível consultar a versão do yt-dlp, escolher o canal Stable ou Nightly, atualizar e voltar à versão anterior. |
 | Consultar diagnóstico | Em **Ajustes → Diagnóstico e Performance**, consulte a causa da última falha e abra os detalhes técnicos para ver motor, estratégia e tempos. |
 
 As mídias são salvas pelo MediaStore nas pastas `Movies/Devwolf Downloader`, `Pictures/Devwolf Downloader` e `Music/Devwolf Downloader`, conforme o tipo de arquivo.

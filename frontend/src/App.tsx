@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AddLinkModal } from './components/AddLinkModal';
-import { EnginesView } from './components/EnginesView';
 import { Header, type NavTab } from './components/Header';
 import { HistoryView } from './components/HistoryView';
 import { HomeView } from './components/HomeView';
@@ -47,7 +46,7 @@ import {
 } from './utils/url';
 
 const ONBOARDING_KEY = 'devwolf_onboarding_done_v2';
-const VALID_TABS: NavTab[] = ['home', 'history', 'statuses', 'engines', 'settings'];
+const VALID_TABS: NavTab[] = ['home', 'history', 'statuses', 'settings'];
 
 declare global {
   interface Window {
@@ -647,11 +646,6 @@ export function App() {
             onOnboardingChoice={(enable) => void handleOnboardingChoice(enable)}
             onOpenAddLink={() => void handleOpenAddLinkModal()}
             onOpenHistory={() => navigateToTab('history')}
-            onOpenHowTo={() => setHowToOpen(true)}
-            onOpenSettings={() => {
-              setScrollToAccounts(false);
-              navigateToTab('settings');
-            }}
             onOpenAccountSettings={(platform) => {
               setFocusAccountPlatform(platform);
               setScrollToAccounts(true);
@@ -673,16 +667,6 @@ export function App() {
         )}
 
         {activeTab === 'statuses' && isNativeAndroid && <WhatsAppStatusesView />}
-
-        {activeTab === 'engines' && (
-          <EnginesView
-            isNativeAndroid={isNativeAndroid}
-            updateChannel={settings.update_channel}
-            onChangeUpdateChannel={(channel) =>
-              handleUpdateSettings({ update_channel: channel })
-            }
-          />
-        )}
 
         {activeTab === 'settings' && (
           <SettingsView

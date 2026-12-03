@@ -107,7 +107,7 @@ describe('Structured Error Contract (DevwolfErrorCode)', () => {
       'Erro ao salvar arquivo no armazenamento/galeria do dispositivo.'
     );
     expect(getUserFacingErrorMessage('EXTRACTOR_OUTDATED')).toBe(
-      'Motor de extração desatualizado. Atualize o motor na aba Motores.'
+      'Motor de extração desatualizado. Atualize o yt-dlp em Configurações.'
     );
     expect(getUserFacingErrorMessage('EXTRACTION_FAILED')).toBe(
       'Não foi possível extrair a mídia desta página.'

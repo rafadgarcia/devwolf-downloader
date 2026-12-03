@@ -50,7 +50,7 @@ export const DEVWOLF_ERROR_CONTRACT: Record<DevwolfErrorCode, ErrorContractEntry
   },
   EXTRACTOR_OUTDATED: {
     code: 'EXTRACTOR_OUTDATED',
-    message: 'Motor de extração desatualizado. Atualize o motor na aba Motores.',
+    message: 'Motor de extração desatualizado. Atualize o yt-dlp em Configurações.',
     terminal: false,
   },
   EXTRACTION_FAILED: {

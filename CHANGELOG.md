@@ -5,6 +5,7 @@ Todas as mudanças notáveis do projeto são registradas neste arquivo.
 ## [Não lançado]
 
 ### Corrigido
+- Corrige o carregamento da configuração do reempacotador de MP4 do X no APK e preserva a mensagem de erro dessa etapa. Mensagens e ações no card da tela inicial ficam acima da barra de opções.
 - Reempacota MP4s `iso5` do X/Twitter sem depender do leitor de vídeo do Android. Se o reempacotamento falhar, o app informa a falha em vez de salvar o original como download concluído.
 - Reempacota MP4s `iso5` do X/Twitter usando o Android, sem recodificação, para melhorar a compatibilidade com a Galeria e o WhatsApp Status. A publicação na galeria tem limite de espera e identifica a etapa em que o Android deixou de responder.
 - GIFs do X/Twitter podem ser salvos como MP4 sem áudio. A leitura de metadados e miniaturas de vídeo tem tempo limite, e a publicação na galeria verifica se a cópia terminou antes de confirmar o download.
@@ -13,6 +14,7 @@ Todas as mudanças notáveis do projeto são registradas neste arquivo.
 - O User-Agent da API do Reddit estava fixo na rc.11; agora usa a versão real do app.
 
 ### Alterado
+- Configurações reúne a atualização do APK e os controles do yt-dlp. A tela inicial perde o rodapé de atalhos, e o menu de três pontos continua dando acesso a Configurações e à ajuda.
 - Cards sem título mostram um nome legível (ex.: "Story de @alice", "Post do Instagram") em vez da URL.
 - No histórico, **Abrir** passa a ser a ação principal e o envio ao WhatsApp vira um botão secundário; downloads em andamento mostram a porcentagem.
 - Removidos o título duplicado em Ajustes e a barra de rolagem dos filtros de plataforma.

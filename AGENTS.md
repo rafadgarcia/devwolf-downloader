@@ -47,7 +47,7 @@ Normas permanentes de desenvolvimento, propriedade de arquivos, contratos entre 
 - **Exceção documentada**: `UNSUPPORTED_MEDIA` permite fallback apenas entre `yt-dlp` e o resolvedor local (`GALLERY_DL_LOCAL`), em ambos os sentidos — ex.: tweet só com imagens (`No video could be found`) ou Pin cujo vídeo HLS exige `yt-dlp`.
 - Avisos não fatais do `yt-dlp` (como `WARNING: Your yt-dlp version ... is older than 90 days`) e falhas genéricas de parser nunca podem ser classificados como `PRIVATE_MEDIA`.
 - Códigos HTTP na saída do `yt-dlp` só são reconhecidos com contexto explícito (`HTTP Error 429`, `status code 404`, ...): IDs numéricos de mídia nunca disparam classificação terminal. Falta de `ffmpeg`/`ffprobe` é `EXTRACTION_FAILED` (falha local), nunca `MEDIA_UNAVAILABLE`.
-- Mensagens ao usuário são definidas por `frontend/src/utils/errorContract.ts`; os textos em `DevwolfErrorCode.defaultMessagePtBr` devem apontar para as mesmas telas (ex.: atualização do motor na aba **Motores**).
+- Mensagens ao usuário são definidas por `frontend/src/utils/errorContract.ts`; os textos em `DevwolfErrorCode.defaultMessagePtBr` devem apontar para as mesmas telas (ex.: atualização do yt-dlp em **Configurações**).
 
 ### Carrosséis Individuais & MediaStore
 - Carrosséis são sempre representados item a item (`index` 1..N, `type`: `video` | `image` | `audio`, `fileName`, `mimeType`, `width`, `height`, `sizeBytes`, `bytesDownloaded`, `percent`, `status`, `mediaUri`, `displayPath`).

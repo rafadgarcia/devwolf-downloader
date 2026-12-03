@@ -1,5 +1,6 @@
 package com.devwolf.downloader;
 
+import org.mp4parser.PropertyBoxParserImpl;
 import org.mp4parser.boxes.iso14496.part12.FileTypeBox;
 import org.mp4parser.muxer.Movie;
 import org.mp4parser.muxer.Track;
@@ -9,8 +10,10 @@ import org.mp4parser.muxer.container.mp4.MovieCreator;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.RandomAccessFile;
 import java.util.Arrays;
+import java.util.Properties;
 
 /** Rebuilds the container without relying on the Android reader that rejects some X MP4s. */
 final class TwitterVideoRemuxer {
@@ -27,6 +30,7 @@ final class TwitterVideoRemuxer {
             }
         }
 
+        loadBoxMapping();
         File destination = File.createTempFile("x-remux-", ".mp4", source.getParentFile());
         boolean complete = false;
         try {
@@ -51,6 +55,18 @@ final class TwitterVideoRemuxer {
             return destination;
         } finally {
             if (!complete) destination.delete();
+        }
+    }
+
+    private static synchronized void loadBoxMapping() throws IOException {
+        if (PropertyBoxParserImpl.BOX_MAP_CACHE != null) return;
+        // The system class loader on Android cannot see resources packaged in the APK.
+        try (InputStream input =
+                     TwitterVideoRemuxer.class.getResourceAsStream("/isoparser2-default.properties")) {
+            if (input == null) throw new IOException("Mapeamento do leitor MP4 ausente no APK");
+            Properties mapping = new Properties();
+            mapping.load(input);
+            PropertyBoxParserImpl.BOX_MAP_CACHE = mapping;
         }
     }
 }

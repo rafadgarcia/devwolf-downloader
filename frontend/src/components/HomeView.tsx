@@ -3,7 +3,6 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
-  HelpCircle,
   Image as ImageIcon,
   KeyRound,
   Layers,
@@ -46,8 +45,6 @@ interface HomeViewProps {
   onOnboardingChoice: (enableAuto: boolean) => void;
   onOpenAddLink: () => void;
   onOpenHistory: () => void;
-  onOpenHowTo: () => void;
-  onOpenSettings: () => void;
   onOpenAccountSettings: (platform: string) => void;
   onCancelJob: (jobId: string) => Promise<void>;
   onRetryJob: (url: string) => Promise<void>;
@@ -139,8 +136,6 @@ export function HomeView({
   onOnboardingChoice,
   onOpenAddLink,
   onOpenHistory,
-  onOpenHowTo,
-  onOpenSettings,
   onOpenAccountSettings,
   onCancelJob,
   onRetryJob,
@@ -285,42 +280,45 @@ export function HomeView({
           aria-label="Destaque do download mais recente"
           className="dw-glass-card relative overflow-hidden rounded-3xl"
         >
-          <div className="relative aspect-[16/10] w-full overflow-hidden sm:aspect-video">
-            <MediaThumbnail
-              thumbnailDataUrl={heroThumb}
-              mediaUri={heroPrimaryItem?.mediaUri}
-              filePath={heroPrimaryItem?.filePath}
-              mediaType={heroPrimaryItem?.type ?? 'video'}
-              platform={heroJob.platform}
-              alt={heroJob.title || 'Prévia do download mais recente'}
-              decorativeOnly
-            />
+          <div className={`relative w-full overflow-hidden ${heroIsActive || heroIsFailed ? '' : 'aspect-[16/10] sm:aspect-video'}`}>
+            <div className="absolute inset-0">
+              <MediaThumbnail
+                thumbnailDataUrl={heroThumb}
+                mediaUri={heroPrimaryItem?.mediaUri}
+                filePath={heroPrimaryItem?.filePath}
+                mediaType={heroPrimaryItem?.type ?? 'video'}
+                platform={heroJob.platform}
+                alt={heroJob.title || 'Prévia do download mais recente'}
+                decorativeOnly
+              />
+            </div>
 
-            {/* Top badges */}
-            <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0D0B1E]/65 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
-                  <PlatformIcon platform={heroJob.platform} className="h-3.5 w-3.5 text-white" />
-                  <span>{heroMeta.label}</span>
-                </span>
-                <span className="rounded-full border border-[#A78BFA]/30 bg-[#0D0B1E]/65 px-2.5 py-1 text-[11px] font-medium text-[#C4B5FD] backdrop-blur-md">
-                  {heroEngine}
+            {!heroIsActive && !heroIsFailed && (
+              <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0D0B1E]/65 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+                    <PlatformIcon platform={heroJob.platform} className="h-3.5 w-3.5 text-white" />
+                    <span>{heroMeta.label}</span>
+                  </span>
+                  <span className="rounded-full border border-[#A78BFA]/30 bg-[#0D0B1E]/65 px-2.5 py-1 text-[11px] font-medium text-[#C4B5FD] backdrop-blur-md">
+                    {heroEngine}
+                  </span>
+                </div>
+
+                <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#0D0B1E]/65 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+                  <HeroMediaTypeIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                  {heroItems.length > 1 ? (
+                    <span>1/{heroItems.length}</span>
+                  ) : heroPrimaryItem?.durationSeconds ? (
+                    <span>{formatDuration(heroPrimaryItem.durationSeconds)}</span>
+                  ) : null}
                 </span>
               </div>
-
-              <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#0D0B1E]/65 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
-                <HeroMediaTypeIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                {heroItems.length > 1 ? (
-                  <span>1/{heroItems.length}</span>
-                ) : heroPrimaryItem?.durationSeconds ? (
-                  <span>{formatDuration(heroPrimaryItem.durationSeconds)}</span>
-                ) : null}
-              </span>
-            </div>
+            )}
 
             {/* Centro: Progresso ativo OU Erro OU Botão Play translúcido */}
             {heroIsActive ? (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0D0B1E]/65 px-6 text-center backdrop-blur-sm">
+              <div className="relative flex min-h-48 flex-col items-center justify-center bg-[#0D0B1E]/65 px-6 py-5 text-center backdrop-blur-sm">
                 <Loader2
                   className="h-10 w-10 animate-spin text-[#A78BFA]"
                   aria-hidden="true"
@@ -359,9 +357,9 @@ export function HomeView({
                 </button>
               </div>
             ) : heroIsFailed ? (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0D0B1E]/75 px-5 text-center backdrop-blur-sm">
+              <div className="relative flex min-h-44 flex-col items-center justify-center bg-[#0D0B1E]/75 px-5 py-5 text-center backdrop-blur-sm">
                 <AlertCircle className="h-8 w-8 text-rose-400" aria-hidden="true" />
-                <p className="mt-2 line-clamp-2 max-w-sm text-xs font-medium text-rose-100">
+                <p className="mt-2 max-w-sm break-words text-xs font-medium text-rose-100">
                   {heroJob.status === 'cancelled'
                     ? 'Download cancelado pelo usuário.'
                     : getDisplayErrorMessage(
@@ -405,61 +403,60 @@ export function HomeView({
               </button>
             )}
 
-            {/* Barra translúcida inferior estilo Rposty */}
-            <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 border-t border-white/10 bg-[#0D0B1E]/75 px-3.5 py-2.5 backdrop-blur-xl">
-              <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                <div
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#7C5CFF] to-[#5E43F3] text-white shadow"
-                  aria-hidden="true"
-                >
-                  <PlatformIcon platform={heroJob.platform} className="h-[18px] w-[18px]" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="line-clamp-2 break-words text-sm font-semibold text-white">
-                    {heroTitle}
-                  </p>
-                  <p className="truncate text-[11px] text-[#C4B5FD]">
-                    {heroMeta.label} • {heroEngine}
-                    {heroPrimaryItem?.sizeBytes ? ` • ${formatBytes(heroPrimaryItem.sizeBytes)}` : ''}
-                  </p>
-                </div>
+          </div>
+          <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-[#0D0B1E]/75 px-3.5 py-2.5 backdrop-blur-xl">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
+              <div
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#7C5CFF] to-[#5E43F3] text-white shadow"
+                aria-hidden="true"
+              >
+                <PlatformIcon platform={heroJob.platform} className="h-[18px] w-[18px]" />
               </div>
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 break-words text-sm font-semibold text-white">
+                  {heroTitle}
+                </p>
+                <p className="truncate text-[11px] text-[#C4B5FD]">
+                  {heroMeta.label} • {heroEngine}
+                  {heroPrimaryItem?.sizeBytes ? ` • ${formatBytes(heroPrimaryItem.sizeBytes)}` : ''}
+                </p>
+              </div>
+            </div>
 
-              <div className="flex shrink-0 items-center gap-1">
-                <button
-                  type="button"
-                  disabled={heroReadyItems.length === 0}
-                  onClick={() => void handleShareHero(false)}
-                  aria-label="Compartilhar mídia"
-                  title="Compartilhar"
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-white/90 transition hover:bg-white/15 disabled:opacity-40"
-                >
-                  <Share2 className="h-4 w-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  disabled={heroReadyItems.length === 0}
-                  onClick={() =>
-                    void (heroReadyItems.some((i) => i.type === 'video')
-                      ? handleShareHero(true)
-                      : handleOpenHero())
-                  }
-                  aria-label="Repostar ou abrir mídia"
-                  title="Repostar / Abrir"
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-white/90 transition hover:bg-white/15 disabled:opacity-40"
-                >
-                  <Repeat2 className="h-4 w-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDetailsJob(heroJob)}
-                  aria-label="Mais opções e itens do carrossel"
-                  title="Mais opções"
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-white/90 transition hover:bg-white/15"
-                >
-                  <MoreVertical className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                disabled={heroReadyItems.length === 0}
+                onClick={() => void handleShareHero(false)}
+                aria-label="Compartilhar mídia"
+                title="Compartilhar"
+                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-white/90 transition hover:bg-white/15 disabled:opacity-40"
+              >
+                <Share2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                disabled={heroReadyItems.length === 0}
+                onClick={() =>
+                  void (heroReadyItems.some((i) => i.type === 'video')
+                    ? handleShareHero(true)
+                    : handleOpenHero())
+                }
+                aria-label="Repostar ou abrir mídia"
+                title="Repostar / Abrir"
+                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-white/90 transition hover:bg-white/15 disabled:opacity-40"
+              >
+                <Repeat2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setDetailsJob(heroJob)}
+                aria-label="Mais opções e itens do carrossel"
+                title="Mais opções"
+                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-white/90 transition hover:bg-white/15"
+              >
+                <MoreVertical className="h-4 w-4" aria-hidden="true" />
+              </button>
             </div>
           </div>
         </section>
@@ -578,32 +575,6 @@ export function HomeView({
           </div>
         )}
       </section>
-
-      {/* Rodapé limpo estilo Rposty + atalhos */}
-      <footer className="flex flex-col items-center gap-2.5 pt-1 text-center">
-        <p className="text-xs text-[#5B5482] dark:text-[#A5A1C8]">
-          Salvo na Galeria • Álbum Devwolf Downloader
-        </p>
-
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <button
-            type="button"
-            onClick={onOpenHowTo}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#7C5CFF]/35 bg-[#7C5CFF]/10 px-4 text-xs font-semibold text-[#5E43F3] transition hover:bg-[#7C5CFF]/20 dark:text-[#C4B5FD]"
-          >
-            <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Como baixar?</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#7C5CFF]/20 bg-white/50 px-4 text-xs font-medium text-[#4C3F91] transition hover:bg-[#7C5CFF]/10 dark:bg-[#1E1940]/60 dark:text-[#A5A1C8]"
-          >
-            <span>Configurações</span>
-          </button>
-        </div>
-      </footer>
 
       {/* Floating Action Button (+) */}
       <button
