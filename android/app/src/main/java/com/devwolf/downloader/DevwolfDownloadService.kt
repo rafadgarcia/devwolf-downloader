@@ -779,7 +779,11 @@ class DevwolfDownloadService : Service() {
 
                             val procStart = System.currentTimeMillis()
                             preparedFiles = prepareYtdlpFiles(
-                                rawFiles = rawFiles,
+                                rawFiles = if (currentPlatform == "twitter") {
+                                    rawFiles.map(TwitterVideoRemuxer::remuxIfNeeded)
+                                } else {
+                                    rawFiles
+                                },
                                 ytdlpMeta = ytdlpMeta,
                             )
                             processingMs += (System.currentTimeMillis() - procStart)
@@ -882,7 +886,7 @@ class DevwolfDownloadService : Service() {
                 }
                 val preferredName = "${baseTitle}$suffix.$ext"
                 val saved = try {
-                    MediaStoreHelper.saveFileToGallery(
+                    MediaStoreHelper.publishDownloadToGallery(
                         context = applicationContext,
                         sourceFile = item.file,
                         mimeType = item.mimeType,
@@ -890,9 +894,15 @@ class DevwolfDownloadService : Service() {
                         widthHint = item.width,
                         heightHint = item.height,
                     )
+                } catch (interrupted: InterruptedException) {
+                    throw interrupted
                 } catch (storageEx: Throwable) {
                     throw ResolverException(
                         errorCode = DevwolfErrorCode.STORAGE_ERROR,
+                        userMessage = storageEx.message
+                            ?.takeIf { it.startsWith("O Android") }
+                            ?.let { "$it. Tente novamente." }
+                            ?: DevwolfErrorCode.STORAGE_ERROR.defaultMessagePtBr,
                         technicalReason = storageEx.message ?: "Falha ao salvar no MediaStore",
                         strategyUsed = activeStrategy,
                         cause = storageEx,

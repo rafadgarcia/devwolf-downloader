@@ -16,12 +16,14 @@ import androidx.core.content.FileProvider
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.SynchronousQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
+import java.util.concurrent.atomic.AtomicReference
 
 data class SavedMediaResult(
     val mediaUri: String,
@@ -87,6 +89,53 @@ object MediaStoreHelper {
     private val videoPreviewExecutor = ThreadPoolExecutor(
         0, 1, 30L, TimeUnit.SECONDS, SynchronousQueue(),
     )
+
+    private val galleryExecutor = ThreadPoolExecutor(
+        0, DevwolfDownloadService.MAX_CONCURRENT_DOWNLOADS, 30L, TimeUnit.SECONDS, SynchronousQueue(),
+    )
+
+    internal fun publishDownloadToGallery(
+        context: Context,
+        sourceFile: File,
+        mimeType: String,
+        preferredName: String,
+        widthHint: Int?,
+        heightHint: Int?,
+    ): SavedMediaResult {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            return saveFileToGallery(context, sourceFile, mimeType, preferredName, widthHint, heightHint)
+        }
+        val stage = AtomicReference("preparar o arquivo")
+        val result = CompletableFuture<SavedMediaResult>()
+        try {
+            galleryExecutor.execute {
+                try {
+                    val saved = saveFileToGallery(context, sourceFile, mimeType, preferredName, widthHint, heightHint) {
+                        stage.set(it)
+                        check(!result.isCancelled) { "Publicação cancelada" }
+                    }
+                    if (!result.complete(saved)) {
+                        context.contentResolver.delete(Uri.parse(saved.mediaUri), null, null)
+                    }
+                } catch (error: Throwable) {
+                    result.completeExceptionally(error)
+                }
+            }
+        } catch (error: RejectedExecutionException) {
+            throw IllegalStateException("O Android ainda está processando outras publicações na galeria", error)
+        }
+        return try {
+            result.get(30, TimeUnit.SECONDS)
+        } catch (error: TimeoutException) {
+            if (!result.cancel(false)) return result.get()
+            throw IllegalStateException("O Android não respondeu ao tentar ${stage.get()}", error)
+        } catch (error: InterruptedException) {
+            if (!result.cancel(false)) Thread.currentThread().interrupt()
+            throw error
+        } catch (error: ExecutionException) {
+            throw error.cause ?: error
+        }
+    }
 
     internal fun <T> readVideoPreview(block: () -> T): T? {
         val task = try {
@@ -240,6 +289,7 @@ object MediaStoreHelper {
         preferredName: String? = null,
         widthHint: Int? = null,
         heightHint: Int? = null,
+        onStage: (String) -> Unit = {},
     ): SavedMediaResult {
         require(sourceFile.exists() && sourceFile.isFile) { "Arquivo de mídia não encontrado" }
         val effectiveMime = resolveEffectiveMimeType(sourceFile, mimeType)
@@ -275,10 +325,12 @@ object MediaStoreHelper {
             }
 
             val resolver = context.contentResolver
+            onStage("registrar a mídia na galeria")
             val itemUri = resolver.insert(collection, values)
                 ?: throw IllegalStateException("Não foi possível registrar mídia no MediaStore")
 
             try {
+                onStage("copiar o arquivo para a galeria")
                 val sourceSize = sourceFile.length()
                 val copiedSize = resolver.openOutputStream(itemUri)?.use { out ->
                     FileInputStream(sourceFile).use { input ->
@@ -290,6 +342,7 @@ object MediaStoreHelper {
                 val doneValues = ContentValues().apply {
                     put(MediaStore.MediaColumns.IS_PENDING, 0)
                 }
+                onStage("finalizar a publicação na galeria")
                 check(resolver.update(itemUri, doneValues, null, null) > 0) {
                     "Não foi possível finalizar a publicação da mídia na galeria"
                 }

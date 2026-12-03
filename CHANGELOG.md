@@ -5,6 +5,7 @@ Todas as mudanças notáveis do projeto são registradas neste arquivo.
 ## [Não lançado]
 
 ### Corrigido
+- Reempacota MP4s `iso5` do X/Twitter usando o Android, sem recodificação, para melhorar a compatibilidade com a Galeria e o WhatsApp Status. A publicação na galeria tem limite de espera e identifica a etapa em que o Android deixou de responder.
 - GIFs do X/Twitter podem ser salvos como MP4 sem áudio. A leitura de metadados e miniaturas de vídeo tem tempo limite, e a publicação na galeria verifica se a cópia terminou antes de confirmar o download.
 - **Economia de dados**, **Aviso de download concluído** (antes "Notificações nativas") e **Atualização automática do yt-dlp** agora têm efeito: antes eram salvas só na interface e o Android as ignorava. A economia de dados limita vídeos a 720p; com o aviso desligado não há notificação de conclusão (a de progresso é exigida pelo Android); com a atualização automática desligada, o motor só é atualizado pela aba **Motores**.
 - Pastas temporárias de downloads interrompidos pelo Android eram mantidas para sempre (até centenas de MB). Agora são apagadas ao abrir o app e em **Ajustes → Limpar cache**, sem tocar em downloads ativos.
