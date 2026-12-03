@@ -244,3 +244,15 @@ jobs:
           fi
           if [[ "$tag" == *-* ]]; then flags+=(--prerelease); fi
           gh release create "$tag" --title "$title" --notes-file release-notes.md "${flags[@]}" release/*.apk
+
+          # Keep only the 10 newest automatic builds. Named releases (tags v*) are never touched:
+          # only releases whose title ends with "(build automático)" are candidates.
+          if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then
+            gh release list --limit 200 --json tagName,name,createdAt \
+              -q '[.[] | select(.name | endswith("(build automático)"))] | sort_by(.createdAt) | reverse | .[10:] | .[].tagName' |
+              while read -r old; do
+                [[ -n "$old" && "$old" != "$tag" ]] || continue
+                echo "Removing old automatic build $old"
+                gh release delete "$old" --cleanup-tag --yes || echo "Could not remove $old"
+              done
+          fi

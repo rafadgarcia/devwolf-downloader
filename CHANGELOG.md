@@ -5,24 +5,24 @@ Todas as mudanças notáveis do projeto são registradas neste arquivo.
 ## [Não lançado]
 
 ### Corrigido
-- Corrige o carregamento da configuração do reempacotador de MP4 do X no APK e preserva a mensagem de erro dessa etapa. Mensagens e ações no card da tela inicial ficam acima da barra de opções.
-- Reempacota MP4s `iso5` do X/Twitter sem depender do leitor de vídeo do Android. Se o reempacotamento falhar, o app informa a falha em vez de salvar o original como download concluído.
-- Reempacota MP4s `iso5` do X/Twitter usando o Android, sem recodificação, para melhorar a compatibilidade com a Galeria e o WhatsApp Status. A publicação na galeria tem limite de espera e identifica a etapa em que o Android deixou de responder.
+- Vídeos do X/Twitter com cabeçalho `iso5`, que a Galeria e o WhatsApp não reproduziam, são reempacotados sem recodificação (biblioteca `mp4parser`, sem depender do leitor de vídeo do Android). Se o reempacotamento falhar, o download aparece como falho em vez de salvar um arquivo que não toca.
+- A publicação na Galeria só desiste depois de 30 s **sem progresso** (antes eram 30 s no total, o que podia descartar vídeos grandes em aparelhos lentos) e informa a etapa em que o Android deixou de responder. Uma publicação travada não bloqueia mais as seguintes.
+- Mensagens e ações no card da tela inicial ficam acima da barra de opções.
 - GIFs do X/Twitter podem ser salvos como MP4 sem áudio. A leitura de metadados e miniaturas de vídeo tem tempo limite, e a publicação na galeria verifica se a cópia terminou antes de confirmar o download.
-- **Economia de dados**, **Aviso de download concluído** (antes "Notificações nativas") e **Atualização automática do yt-dlp** agora têm efeito: antes eram salvas só na interface e o Android as ignorava. A economia de dados limita vídeos a 720p; com o aviso desligado não há notificação de conclusão (a de progresso é exigida pelo Android); com a atualização automática desligada, o motor só é atualizado pela aba **Motores**.
+- **Economia de dados**, **Aviso de download concluído** (antes "Notificações nativas") e **Atualização automática do yt-dlp** agora têm efeito: antes eram salvas só na interface e o Android as ignorava. A economia de dados limita vídeos a 720p; com o aviso desligado não há notificação de conclusão (a de progresso é exigida pelo Android); com a atualização automática desligada, o yt-dlp só é atualizado em **Configurações → yt-dlp**.
 - Pastas temporárias de downloads interrompidos pelo Android eram mantidas para sempre (até centenas de MB). Agora são apagadas ao abrir o app e em **Ajustes → Limpar cache**, sem tocar em downloads ativos.
 - O User-Agent da API do Reddit estava fixo na rc.11; agora usa a versão real do app.
 
 ### Alterado
 - Configurações reúne a atualização do APK e os controles do yt-dlp. A tela inicial perde o rodapé de atalhos, e o menu de três pontos continua dando acesso a Configurações e à ajuda.
 - Cards sem título mostram um nome legível (ex.: "Story de @alice", "Post do Instagram") em vez da URL.
-- No histórico, **Abrir** passa a ser a ação principal e o envio ao WhatsApp vira um botão secundário; downloads em andamento mostram a porcentagem.
+- No histórico, downloads em andamento mostram a porcentagem.
 - Removidos o título duplicado em Ajustes e a barra de rolagem dos filtros de plataforma.
 - **Baixados**: ações só com ícones numa linha (WhatsApp, Compartilhar, Copiar link e Excluir em vermelho); tocar na miniatura abre a mídia; **Tentar de novo** só aparece em downloads que falharam, foram cancelados ou ficaram sem mídia; cards de falha ficam vermelhos.
 - **WhatsApp Status**: tocar na miniatura abre uma prévia em tela cheia (vídeos tocam no player do Android) sem salvar; o botão de baixar fica embaixo, junto ao nome do arquivo.
 
 ### CI
-- Cada push na `main` publica um pre-release automático (`v<base>.<execução>`, ex.: `v3.0.0-rc.15.231`) com os APKs assinados pela chave oficial, para atualizar o celular em **Ajustes → Atualizações**. O `versionCode` passa a ser `31000000 + número da execução`.
+- Cada push na `main` publica um pre-release automático (`v<base>.<execução>`, ex.: `v3.0.0-rc.15.231`) com os APKs assinados pela chave oficial, para atualizar o celular em **Ajustes → Atualizações**. O `versionCode` passa a ser `31000000 + número da execução`. Só os 10 builds automáticos mais recentes são mantidos; releases nomeados (tags `v*`) nunca são apagados.
 
 ### Removido
 - Pipeline de processamento do Modo Status (sem uso desde a rc.14) e a limpeza de pastas `remote_` da arquitetura com VPS.

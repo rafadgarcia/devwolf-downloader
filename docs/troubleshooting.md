@@ -15,13 +15,13 @@
 ## 2. Problemas comuns
 
 ### "Motor de extração desatualizado"
-Atualize o `yt-dlp` na aba **Motores** (**Verificar / Atualizar agora**). Se a quebra for recente na plataforma, experimente o canal `Nightly`.
+Atualize o `yt-dlp` em **Configurações → yt-dlp** (**Verificar / Atualizar**). Se a quebra for recente na plataforma, experimente o canal `Nightly`.
 
 ### Download fica em "Na fila…"
 Já existem 2 downloads em execução. O job começa automaticamente quando um deles terminar; ele também pode ser cancelado da fila.
 
 ### "FFmpeg indisponível no dispositivo"
-Falha local ao extrair/iniciar o FFmpeg (mescla de vídeo+áudio ou conversão para MP3). Feche e reabra o app; se persistir, use **Motores → Verificar / Atualizar agora** e **Ajustes → Limpar cache**.
+Falha local ao extrair/iniciar o FFmpeg (mescla de vídeo+áudio ou conversão para MP3). Feche e reabra o app; se persistir, use **Configurações → yt-dlp → Verificar / Atualizar** e **Configurações → Limpar cache**.
 
 ### "Download interrompido pelo sistema"
 O Android encerrou o processo durante o download (economia de bateria). Toque em **Repetir**. Desativar a otimização de bateria para o app reduz a ocorrência.

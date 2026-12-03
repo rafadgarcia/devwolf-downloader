@@ -23,6 +23,7 @@ import java.util.concurrent.SynchronousQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
+import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 
 data class SavedMediaResult(
@@ -90,9 +91,40 @@ object MediaStoreHelper {
         0, 1, 30L, TimeUnit.SECONDS, SynchronousQueue(),
     )
 
+    // Two spare threads so a publication stuck inside Android does not block every later download.
     private val galleryExecutor = ThreadPoolExecutor(
-        0, DevwolfDownloadService.MAX_CONCURRENT_DOWNLOADS, 30L, TimeUnit.SECONDS, SynchronousQueue(),
+        0, DevwolfDownloadService.MAX_CONCURRENT_DOWNLOADS + 2, 30L, TimeUnit.SECONDS, SynchronousQueue(),
     )
+
+    /** Publication fails only after this long without any progress (not total duration). */
+    internal const val GALLERY_STALL_TIMEOUT_MS = 30_000L
+    private const val GALLERY_PROGRESS_STEP_BYTES = 1L * 1024L * 1024L
+
+    internal class StallTimeoutException : Exception()
+
+    /**
+     * Waits for [future] while [lastProgressAt] keeps moving. Throws [StallTimeoutException] (after
+     * cancelling the future) once nothing progressed for [stallMs]. If the work finished right at
+     * the deadline, its result is returned instead.
+     */
+    internal fun <T> awaitWithStallTimeout(
+        future: CompletableFuture<T>,
+        lastProgressAt: AtomicLong,
+        stallMs: Long,
+        pollMs: Long = 1_000L,
+        clock: () -> Long = System::currentTimeMillis,
+    ): T {
+        while (true) {
+            try {
+                return future.get(pollMs, TimeUnit.MILLISECONDS)
+            } catch (_: TimeoutException) {
+                if (clock() - lastProgressAt.get() >= stallMs) {
+                    if (!future.cancel(false)) return future.get()
+                    throw StallTimeoutException()
+                }
+            }
+        }
+    }
 
     internal fun publishDownloadToGallery(
         context: Context,
@@ -106,12 +138,14 @@ object MediaStoreHelper {
             return saveFileToGallery(context, sourceFile, mimeType, preferredName, widthHint, heightHint)
         }
         val stage = AtomicReference("preparar o arquivo")
+        val lastProgressAt = AtomicLong(System.currentTimeMillis())
         val result = CompletableFuture<SavedMediaResult>()
         try {
             galleryExecutor.execute {
                 try {
                     val saved = saveFileToGallery(context, sourceFile, mimeType, preferredName, widthHint, heightHint) {
                         stage.set(it)
+                        lastProgressAt.set(System.currentTimeMillis())
                         check(!result.isCancelled) { "Publicação cancelada" }
                     }
                     if (!result.complete(saved)) {
@@ -125,9 +159,8 @@ object MediaStoreHelper {
             throw IllegalStateException("O Android ainda está processando outras publicações na galeria", error)
         }
         return try {
-            result.get(30, TimeUnit.SECONDS)
-        } catch (error: TimeoutException) {
-            if (!result.cancel(false)) return result.get()
+            awaitWithStallTimeout(result, lastProgressAt, GALLERY_STALL_TIMEOUT_MS)
+        } catch (error: StallTimeoutException) {
             throw IllegalStateException("O Android não respondeu ao tentar ${stage.get()}", error)
         } catch (error: InterruptedException) {
             if (!result.cancel(false)) Thread.currentThread().interrupt()
@@ -334,7 +367,23 @@ object MediaStoreHelper {
                 val sourceSize = sourceFile.length()
                 val copiedSize = resolver.openOutputStream(itemUri)?.use { out ->
                     FileInputStream(sourceFile).use { input ->
-                        input.copyTo(out, bufferSize = 64 * 1024)
+                        // Reports progress every ~1 MB so the caller only times out when the copy
+                        // stops advancing, never because a large video simply takes long.
+                        val buffer = ByteArray(64 * 1024)
+                        var total = 0L
+                        var sinceReport = 0L
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            out.write(buffer, 0, read)
+                            total += read
+                            sinceReport += read
+                            if (sinceReport >= GALLERY_PROGRESS_STEP_BYTES) {
+                                sinceReport = 0L
+                                onStage("copiar o arquivo para a galeria")
+                            }
+                        }
+                        total
                     }
                 } ?: throw IllegalStateException("Não foi possível abrir stream do MediaStore")
                 check(copiedSize == sourceSize) { "A cópia da mídia para a galeria ficou incompleta" }
