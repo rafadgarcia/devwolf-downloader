@@ -2,6 +2,23 @@
 
 Todas as mudanças notáveis do projeto são registradas neste arquivo.
 
+## [Não lançado]
+
+### Corrigido
+- **Economia de dados**, **Aviso de download concluído** (antes "Notificações nativas") e **Atualização automática do yt-dlp** agora têm efeito: antes eram salvas só na interface e o Android as ignorava. A economia de dados limita vídeos a 720p; com o aviso desligado não há notificação de conclusão (a de progresso é exigida pelo Android); com a atualização automática desligada, o motor só é atualizado pela aba **Motores**.
+- Pastas temporárias de downloads interrompidos pelo Android eram mantidas para sempre (até centenas de MB). Agora são apagadas ao abrir o app e em **Ajustes → Limpar cache**, sem tocar em downloads ativos.
+- O User-Agent da API do Reddit estava fixo na rc.11; agora usa a versão real do app.
+
+### Alterado
+- Cards sem título mostram um nome legível (ex.: "Story de @alice", "Post do Instagram") em vez da URL.
+- No histórico, **Abrir** passa a ser a ação principal e o envio ao WhatsApp vira um botão secundário; downloads em andamento mostram a porcentagem.
+- Removidos o título duplicado em Ajustes e a barra de rolagem dos filtros de plataforma.
+- **Baixados**: ações só com ícones numa linha (WhatsApp, Compartilhar, Copiar link e Excluir em vermelho); tocar na miniatura abre a mídia; **Tentar de novo** só aparece em downloads que falharam, foram cancelados ou ficaram sem mídia; cards de falha ficam vermelhos.
+- **WhatsApp Status**: tocar na miniatura abre uma prévia em tela cheia (vídeos tocam no player do Android) sem salvar; o botão de baixar fica embaixo, junto ao nome do arquivo.
+
+### Removido
+- Pipeline de processamento do Modo Status (sem uso desde a rc.14) e a limpeza de pastas `remote_` da arquitetura com VPS.
+
 ## [3.0.0-rc.15] — Segurança e experiência de download
 
 - Integra as proteções da ponte Android e a recuperação da interface da rc.13.

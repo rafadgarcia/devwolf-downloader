@@ -477,13 +477,6 @@ class DevwolfDownloadService : Service() {
         val rawUrl = jobReq.getString("url")
         val format = jobReq.optString("format", "auto")
         val quality = jobReq.optString("quality", "best")
-        val statusMode = jobReq.optBoolean("statusMode", false)
-        val segmentDuration = if (jobReq.has("segmentDurationSeconds") && !jobReq.isNull("segmentDurationSeconds")) {
-            jobReq.optInt("segmentDurationSeconds", 0).takeIf { it > 0 }
-        } else {
-            null
-        }
-        val keepOriginal = jobReq.optBoolean("keepOriginal", false)
         val initialPlatform = UrlExtractor.detectPlatform(rawUrl)
 
         if (isJobCancelled(jobId)) {
@@ -701,10 +694,6 @@ class DevwolfDownloadService : Service() {
                             preparedFiles = prepareDownloadedNativeItems(
                                 dlResults = dlResults,
                                 resolution = resolution,
-                                statusMode = statusMode,
-                                segmentDuration = segmentDuration,
-                                keepOriginal = keepOriginal,
-                                workDir = workDir,
                             )
                             processingMs += (System.currentTimeMillis() - procStart)
                             break
@@ -792,10 +781,6 @@ class DevwolfDownloadService : Service() {
                             preparedFiles = prepareYtdlpFiles(
                                 rawFiles = rawFiles,
                                 ytdlpMeta = ytdlpMeta,
-                                statusMode = statusMode,
-                                segmentDuration = segmentDuration,
-                                keepOriginal = keepOriginal,
-                                workDir = workDir,
                             )
                             processingMs += (System.currentTimeMillis() - procStart)
                             strategyAttempts.add(
@@ -886,7 +871,6 @@ class DevwolfDownloadService : Service() {
                 val suffix = when {
                     finalPrepared.size > 1 && !item.isSegment -> "_$itemNum"
                     item.isSegment && item.segmentIndex != null -> "_parte${item.segmentIndex.toString().padStart(2, '0')}"
-                    statusMode && !item.isOriginal -> "_status"
                     else -> ""
                 }
                 val ext = item.file.extension.ifBlank {
@@ -1235,61 +1219,30 @@ class DevwolfDownloadService : Service() {
     private fun prepareDownloadedNativeItems(
         dlResults: List<HttpDownloadResult>,
         resolution: ResolutionResult,
-        statusMode: Boolean,
-        segmentDuration: Int?,
-        keepOriginal: Boolean,
-        workDir: File,
     ): List<PreparedLocalFile> {
         val out = mutableListOf<PreparedLocalFile>()
         dlResults.forEachIndexed { idx, dl ->
             val item: ResolvedMediaItem = dl.item
-            if ((statusMode || segmentDuration != null) && item.type == MediaItemType.VIDEO) {
-                val processed = StatusModeProcessor.processForStatusMode(
-                    context = applicationContext,
-                    sourceFile = dl.file,
-                    workDir = workDir,
-                    segmentDurationSeconds = segmentDuration,
-                    keepOriginal = keepOriginal,
-                )
-                processed.forEach { proc ->
-                    out.add(
-                        PreparedLocalFile(
-                            file = proc.file,
-                            index = idx + 1,
-                            type = MediaStoreHelper.resolveMediaType(proc.mimeType),
-                            mimeType = proc.mimeType,
-                            width = item.width,
-                            height = item.height,
-                            durationSeconds = proc.durationSeconds ?: item.durationSeconds,
-                            isSegment = proc.isSegment,
-                            segmentIndex = proc.segmentIndex,
-                            isOriginal = proc.isOriginal,
-                            baseNameHint = resolution.shortcode ?: resolution.title,
-                        ),
-                    )
-                }
+            val dur = if (item.type == MediaItemType.VIDEO || item.type == MediaItemType.AUDIO) {
+                item.durationSeconds ?: StatusModeProcessor.probeDurationLightweight(dl.file)
             } else {
-                val dur = if (item.type == MediaItemType.VIDEO || item.type == MediaItemType.AUDIO) {
-                    item.durationSeconds ?: StatusModeProcessor.probeDurationLightweight(dl.file)
-                } else {
-                    null
-                }
-                out.add(
-                    PreparedLocalFile(
-                        file = dl.file,
-                        index = idx + 1,
-                        type = item.type.wireName,
-                        mimeType = item.mimeType,
-                        width = item.width,
-                        height = item.height,
-                        durationSeconds = dur,
-                        isSegment = false,
-                        segmentIndex = null,
-                        isOriginal = true,
-                        baseNameHint = resolution.shortcode ?: resolution.title,
-                    ),
-                )
+                null
             }
+            out.add(
+                PreparedLocalFile(
+                    file = dl.file,
+                    index = idx + 1,
+                    type = item.type.wireName,
+                    mimeType = item.mimeType,
+                    width = item.width,
+                    height = item.height,
+                    durationSeconds = dur,
+                    isSegment = false,
+                    segmentIndex = null,
+                    isOriginal = true,
+                    baseNameHint = resolution.shortcode ?: resolution.title,
+                ),
+            )
         }
         return out
     }
@@ -1297,67 +1250,35 @@ class DevwolfDownloadService : Service() {
     private fun prepareYtdlpFiles(
         rawFiles: List<File>,
         ytdlpMeta: YtdlpMetadata?,
-        statusMode: Boolean,
-        segmentDuration: Int?,
-        keepOriginal: Boolean,
-        workDir: File,
     ): List<PreparedLocalFile> {
         val out = mutableListOf<PreparedLocalFile>()
         rawFiles.forEachIndexed { idx, rawFile ->
             val guessedMime = StatusModeProcessor.guessMimeType(rawFile.name)
-            val isVideo = guessedMime.startsWith("video/")
-            if ((statusMode || segmentDuration != null) && isVideo) {
-                val processed = StatusModeProcessor.processForStatusMode(
-                    context = applicationContext,
-                    sourceFile = rawFile,
-                    workDir = workDir,
-                    segmentDurationSeconds = segmentDuration,
-                    keepOriginal = keepOriginal,
-                )
-                processed.forEach { proc ->
-                    out.add(
-                        PreparedLocalFile(
-                            file = proc.file,
-                            index = idx + 1,
-                            type = MediaStoreHelper.resolveMediaType(proc.mimeType),
-                            mimeType = proc.mimeType,
-                            width = ytdlpMeta?.width,
-                            height = ytdlpMeta?.height,
-                            durationSeconds = proc.durationSeconds ?: ytdlpMeta?.durationSeconds,
-                            isSegment = proc.isSegment,
-                            segmentIndex = proc.segmentIndex,
-                            isOriginal = proc.isOriginal,
-                            baseNameHint = ytdlpMeta?.title,
-                        ),
-                    )
-                }
-            } else {
-                val type = when {
-                    guessedMime.startsWith("image/") -> "image"
-                    guessedMime.startsWith("audio/") -> "audio"
-                    else -> "video"
-                }
-                val dur = if (type != "image") {
-                    ytdlpMeta?.durationSeconds ?: StatusModeProcessor.probeDurationLightweight(rawFile)
-                } else {
-                    null
-                }
-                out.add(
-                    PreparedLocalFile(
-                        file = rawFile,
-                        index = idx + 1,
-                        type = type,
-                        mimeType = guessedMime,
-                        width = ytdlpMeta?.width,
-                        height = ytdlpMeta?.height,
-                        durationSeconds = dur,
-                        isSegment = false,
-                        segmentIndex = null,
-                        isOriginal = true,
-                        baseNameHint = ytdlpMeta?.title,
-                    ),
-                )
+            val type = when {
+                guessedMime.startsWith("image/") -> "image"
+                guessedMime.startsWith("audio/") -> "audio"
+                else -> "video"
             }
+            val dur = if (type != "image") {
+                ytdlpMeta?.durationSeconds ?: StatusModeProcessor.probeDurationLightweight(rawFile)
+            } else {
+                null
+            }
+            out.add(
+                PreparedLocalFile(
+                    file = rawFile,
+                    index = idx + 1,
+                    type = type,
+                    mimeType = guessedMime,
+                    width = ytdlpMeta?.width,
+                    height = ytdlpMeta?.height,
+                    durationSeconds = dur,
+                    isSegment = false,
+                    segmentIndex = null,
+                    isOriginal = true,
+                    baseNameHint = ytdlpMeta?.title,
+                ),
+            )
         }
         return out
     }
@@ -1651,6 +1572,9 @@ class DevwolfDownloadService : Service() {
 
     private fun showCompletedNotification(jobId: String, title: String, files: JSONArray) {
         if (files.length() == 0) return
+        // Ajustes → "Aviso de download concluído" desligado. O aviso de progresso continua,
+        // porque o Android exige uma notificação enquanto o serviço baixa em segundo plano.
+        if (!NativePreferences.notificationsEnabled(applicationContext)) return
         val first = files.getJSONObject(0)
         val uris = ArrayList<String>()
         val types = HashSet<String>()

@@ -10,19 +10,30 @@ import android.os.Build
 import android.provider.DocumentsContract
 import android.util.Size
 
-internal fun createWhatsAppStatusThumbnail(context: Context, uri: Uri, mimeType: String): Bitmap? {
+/** Tamanho padrão das miniaturas da grade; a prévia em tela cheia pede até [MAX_STATUS_PREVIEW_SIZE]. */
+internal const val DEFAULT_STATUS_THUMBNAIL_SIZE = 480
+internal const val MAX_STATUS_PREVIEW_SIZE = 1440
+
+internal fun createWhatsAppStatusThumbnail(
+    context: Context,
+    uri: Uri,
+    mimeType: String,
+    maxSize: Int = DEFAULT_STATUS_THUMBNAIL_SIZE,
+): Bitmap? {
     val resolver = context.contentResolver
-    val targetSize = Point(480, 480)
+    val size = maxSize.coerceIn(240, MAX_STATUS_PREVIEW_SIZE)
+    val targetSize = Point(size, size)
+    val scale: (Bitmap) -> Bitmap = { scaleStatusThumbnail(it, size) }
     val documentThumbnail = runCatching {
         DocumentsContract.getDocumentThumbnail(resolver, uri, targetSize, null)
     }.getOrNull()
-    if (documentThumbnail != null) return scaleStatusThumbnail(documentThumbnail)
+    if (documentThumbnail != null) return scale(documentThumbnail)
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         val providerThumbnail = runCatching {
             resolver.loadThumbnail(uri, Size(targetSize.x, targetSize.y), null)
         }.getOrNull()
-        if (providerThumbnail != null) return scaleStatusThumbnail(providerThumbnail)
+        if (providerThumbnail != null) return scale(providerThumbnail)
     }
 
     if (mimeType.startsWith("image/")) {
@@ -35,14 +46,14 @@ internal fun createWhatsAppStatusThumbnail(context: Context, uri: Uri, mimeType:
         }
         val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
         return resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
-            ?.let(::scaleStatusThumbnail)
+            ?.let(scale)
     }
 
     val retriever = MediaMetadataRetriever()
     return try {
         retriever.setDataSource(context, uri)
         retriever.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-            ?.let(::scaleStatusThumbnail)
+            ?.let(scale)
     } catch (_: Throwable) {
         null
     } finally {
@@ -50,8 +61,7 @@ internal fun createWhatsAppStatusThumbnail(context: Context, uri: Uri, mimeType:
     }
 }
 
-private fun scaleStatusThumbnail(bitmap: Bitmap): Bitmap {
-    val maxDimension = 480
+private fun scaleStatusThumbnail(bitmap: Bitmap, maxDimension: Int): Bitmap {
     val largestDimension = maxOf(bitmap.width, bitmap.height)
     if (largestDimension <= maxDimension) return bitmap
     val ratio = maxDimension.toFloat() / largestDimension

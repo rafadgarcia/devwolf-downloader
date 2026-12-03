@@ -14,6 +14,11 @@ android {
     namespace = "com.devwolf.downloader"
     compileSdk = rootProject.ext.compileSdkVersion
 
+    // BuildConfig.VERSION_NAME feeds the Reddit API User-Agent, so it never drifts from the release.
+    buildFeatures {
+        buildConfig true
+    }
+
     defaultConfig {
         applicationId "com.devwolf.downloader"
         minSdkVersion rootProject.ext.minSdkVersion

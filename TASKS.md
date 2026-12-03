@@ -98,13 +98,14 @@ Checklist de acompanhamento do projeto.
 - [x] Progresso agregado entre streams (`bestvideo+bestaudio`) e mensagem explícita para o limite de 500 MB
 - [x] Segurança: HTTPS-only (`network_security_config`), `InstagramSessionActivity` não exportada, assinatura de release com opt-in explícito de chave debug, faixas SSRF corrigidas (TEST-NETs, NAT64, 6to4, Teredo) e sanitização de cookies/tokens unificada
 - [x] Alinhar tabela de rotas/mensagens do frontend com o Kotlin, atualizar `AGENTS.md`, reescrever `docs/maintenance.md` / `docs/troubleshooting.md` e remover legado VPS (`docs/deployment.md`, `frontend/Dockerfile`) e testes de exemplo do Capacitor
-- [ ] Rodar `testDebugUnitTest` + build de APKs no CI e validar em aparelho real (cancelamento, fila, Modo Status)
+- [x] Rodar `testDebugUnitTest` + build de APKs no CI
+- [ ] Validar em aparelho real (cancelamento e fila)
 
 ## Etapa 14 — Atualização do app pelo GitHub Releases (não lançado)
 - [x] `AppUpdateManager.kt`: consulta de releases públicos (SemVer + opção de pre-release), escolha do APK por ABI, download com progresso/cancelamento, verificação SHA-256/pacote/assinatura e APK guardado para reinstalar sem novo download
 - [x] Métodos `getAppUpdateState`/`checkAppUpdate`/`downloadAppUpdate`/`cancelAppUpdateDownload`/`deleteDownloadedAppUpdate`/`installAppUpdate` + evento `appUpdateProgress`; permissão `REQUEST_INSTALL_PACKAGES`
 - [x] Seção **Ajustes → Atualizações** (`AppUpdatesSection.tsx`) com retomada da instalação após conceder "Instalar apps desconhecidos"
-- [ ] Tornar o repositório público e publicar um release com assets no padrão `devwolf-downloader-<tag>-<abi>-release.apk`
+- [x] Tornar o repositório público e publicar um release com assets no padrão `devwolf-downloader-<tag>-<abi>-release.apk`
 - [ ] Validar em aparelho real (permissão, instalador, APK mantido após cancelar a instalação)
 
 ## Etapa 16 — v3.0.0-rc.14
@@ -113,3 +114,13 @@ Checklist de acompanhamento do projeto.
 - [x] Fazer avisos de status desaparecerem automaticamente após quatro segundos.
 - [x] Atualizar versão para 3.0.0-rc.14 (versionCode 30014), testar frontend e Android, e sincronizar Capacitor.
 - [x] Publicar pré-release e APKs assinados pelo GitHub Actions.
+
+## Etapa 19 — Ajustes funcionais, limpeza e polimento (não lançado)
+
+- [x] Fazer **Economia de dados**, **Aviso de download concluído** e **Atualização automática do yt-dlp** valerem no Android (`NativePreferences`, `setNativePreferences`).
+- [x] Apagar pastas temporárias de downloads interrompidos ao abrir o app e em **Limpar cache** (`JobWorkspaces`).
+- [x] Remover o pipeline do Modo Status do serviço e do `StatusModeProcessor`, e a limpeza `remote_` da época da VPS.
+- [x] User-Agent da API do Reddit derivado de `BuildConfig.VERSION_NAME`.
+- [x] Títulos amigáveis nos cards, porcentagem no histórico, **Abrir** como ação principal, filtros sem barra de rolagem e título duplicado em Ajustes.
+- [x] `@capacitor/cli` em `devDependencies`; `npm audit --omit=dev` sem vulnerabilidades.
+- [ ] Validar em aparelho real: as três opções dos Ajustes, a limpeza de pastas órfãs e o cofre, o SAF e a barra do sistema nos dois temas.

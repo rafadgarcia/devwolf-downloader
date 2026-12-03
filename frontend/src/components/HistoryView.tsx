@@ -2,11 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Check,
   Copy,
-  ExternalLink,
   Film,
   Image as ImageIcon,
-  MessageCircle,
   Music,
+  Play,
   RefreshCw,
   Search,
   Share2,
@@ -22,6 +21,7 @@ import { nativeBridge } from '../services/nativeBridge';
 import type { CarouselItemState, HistoryItem, JobFile, JobResponse, PlatformId } from '../types/api';
 import { clearAllDedupeState } from '../utils/dedupe';
 import { getDisplayErrorMessage } from '../utils/errorContract';
+import { getJobDisplayTitle } from '../utils/jobTitle';
 import {
   formatBytes,
   formatDateTime,
@@ -32,6 +32,7 @@ import {
 } from '../utils/format';
 import { MediaThumbnail } from './MediaThumbnail';
 import { PlatformIcon } from './PlatformIcon';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface HistoryViewProps {
   localJobs: JobResponse[];
@@ -82,6 +83,21 @@ function toCarouselItem(
     segmentIndex: file.segment_index ?? null,
     isOriginal: file.is_original,
   };
+}
+
+/** Botão de ação só com ícone, tamanho de toque padronizado (44 px). */
+const iconButtonClass =
+  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#7C5CFF]/25 bg-[#7C5CFF]/10 text-[#4C3F91] transition hover:bg-[#7C5CFF]/20 active:scale-95 dark:text-[#E0DBFF]';
+
+/** "Tentar de novo" só para downloads que falharam, foram cancelados ou ficaram sem mídia. */
+export function canRetry(
+  item: Pick<HistoryItem, 'status'>,
+  readyCount: number,
+  mediaMissing: boolean
+): boolean {
+  if (item.status === 'failed' || item.status === 'cancelled' || item.status === 'expired') return true;
+  if (item.status === 'ready') return readyCount === 0 || mediaMissing;
+  return false;
 }
 
 export function HistoryView({
@@ -246,7 +262,7 @@ export function HistoryView({
         />
       </div>
 
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
+      <div className="dw-no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
         {PLATFORM_FILTERS.map((f) => {
           const active = platform === f.id;
           return (
@@ -308,7 +324,7 @@ export function HistoryView({
             const isMulti = carouselItems.length > 1;
             const hasVideo = readyCarousel.some((c) => c.type === 'video');
             const engineBadge = formatDisplayEngine(item.selected_engine, 'local', item.platform);
-            const cleanTitle = cleanNullableString(item.title);
+            const displayTitle = getJobDisplayTitle(item);
             const cleanErrorMessage = cleanNullableString(item.error_message);
             const thumb =
               cleanNullableString(item.thumbnail_data_url) ||
@@ -317,18 +333,47 @@ export function HistoryView({
               null;
 
             return (
-              <li key={item.id} className="dw-glass-card rounded-3xl p-4">
+              <li
+                key={item.id}
+                className={`rounded-3xl p-4 ${
+                  item.status === 'failed'
+                    ? 'border border-rose-500/40 bg-rose-500/10 dark:bg-rose-500/[0.08]'
+                    : 'dw-glass-card'
+                }`}
+              >
                 <div className="flex items-start gap-3">
-                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[#7C5CFF]/20">
-                    <MediaThumbnail
-                      thumbnailDataUrl={thumb}
-                      mediaUri={primaryItem?.mediaUri}
-                      filePath={primaryItem?.filePath}
-                      mediaType={primaryItem?.type ?? 'video'}
-                      platform={item.platform}
-                      compact
-                    />
-                  </div>
+                  {primaryItem ? (
+                    <button
+                      type="button"
+                      onClick={() => void openHistoryMedia(item.id, primaryItem)}
+                      aria-label={`Abrir ${displayTitle}`}
+                      title="Abrir"
+                      className="group relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[#7C5CFF]/20 transition active:scale-95"
+                    >
+                      <MediaThumbnail
+                        thumbnailDataUrl={thumb}
+                        mediaUri={primaryItem.mediaUri}
+                        filePath={primaryItem.filePath}
+                        mediaType={primaryItem.type ?? 'video'}
+                        platform={item.platform}
+                        compact
+                      />
+                      {primaryItem.type === 'video' && thumb && (
+                        <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20">
+                          <Play className="ml-0.5 h-5 w-5 fill-white text-white drop-shadow" aria-hidden="true" />
+                        </span>
+                      )}
+                    </button>
+                  ) : (
+                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[#7C5CFF]/20">
+                      <MediaThumbnail
+                        thumbnailDataUrl={thumb}
+                        mediaType="video"
+                        platform={item.platform}
+                        compact
+                      />
+                    </div>
+                  )}
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -350,7 +395,7 @@ export function HistoryView({
                     </div>
 
                     <p className="mt-1.5 line-clamp-2 text-sm font-semibold text-[#1E1940] dark:text-[#F5F3FF]">
-                      {cleanTitle || item.normalized_url || item.original_url}
+                      {displayTitle}
                     </p>
 
                     <div className="mt-1 flex items-center justify-between gap-2">
@@ -366,7 +411,15 @@ export function HistoryView({
                             : 'text-[#5B5482] dark:text-[#A5A1C8]'
                         }`}
                       >
-                        {missingItems.has(item.id) ? 'Mídia indisponível' : item.status === 'ready' ? 'Salvo na galeria' : item.status === 'failed' ? 'Falhou' : cleanNullableString(item.phase_label) || getPhaseLabel(item.status)}
+                        {missingItems.has(item.id)
+                          ? 'Mídia indisponível'
+                          : item.status === 'ready'
+                          ? 'Salvo na galeria'
+                          : item.status === 'failed'
+                          ? 'Falhou'
+                          : item.status === 'downloading' && typeof item.percent === 'number'
+                          ? `Baixando ${Math.round(item.percent)}%`
+                          : cleanNullableString(item.phase_label) || getPhaseLabel(item.status)}
                       </span>
                     </div>
                   </div>
@@ -396,7 +449,31 @@ export function HistoryView({
                           key={c.id}
                           className="dw-glass-subtle flex items-center justify-between gap-2 rounded-2xl px-3 py-2 text-xs"
                         >
-                          <div className="min-w-0">
+                          {canAct ? (
+                            <button
+                              type="button"
+                              onClick={() => void openHistoryMedia(item.id, c)}
+                              aria-label={`Abrir ${kindLabel}`}
+                              className="min-w-0 flex-1 text-left"
+                            >
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="inline-flex items-center gap-1 font-medium text-[#1E1940] dark:text-[#F5F3FF]">
+                                    <ItemIcon className="h-3.5 w-3.5 text-[#7C5CFF] dark:text-[#A78BFA]" />
+                                    <span>{kindLabel}</span>
+                                  </span>
+                                  {resolution && (
+                                    <span className="rounded bg-[#7C5CFF]/15 px-1.5 py-0.5 font-mono text-[10px] text-[#5E43F3] dark:text-[#C4B5FD]">
+                                      {resolution}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="truncate text-[11px] text-[#5B5482] dark:text-[#A5A1C8]">
+                                  {c.fileName}
+                                  {c.sizeBytes ? ` • ${formatBytes(c.sizeBytes)}` : ''}
+                                </p>
+                            </button>
+                          ) : (
+                            <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span className="inline-flex items-center gap-1 font-medium text-[#1E1940] dark:text-[#F5F3FF]">
                                 <ItemIcon className="h-3.5 w-3.5 text-[#7C5CFF] dark:text-[#A78BFA]" />
@@ -412,34 +489,26 @@ export function HistoryView({
                               {c.fileName}
                               {c.sizeBytes ? ` • ${formatBytes(c.sizeBytes)}` : ''}
                             </p>
-                          </div>
+                            </div>
+                          )}
 
                           {canAct && (
-                            <div className="flex shrink-0 items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  void openHistoryMedia(item.id, c)
-                                }
-                                className="min-h-[36px] rounded-xl border border-[#7C5CFF]/25 px-2.5 text-xs font-medium text-[#4C3F91] dark:text-[#E0DBFF]"
-                              >
-                                Abrir
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  void nativeBridge.shareMedia({
-                                    uris: c.mediaUri ? [c.mediaUri] : undefined,
-                                    filePaths: c.filePath ? [c.filePath] : undefined,
-                                    mimeType: c.mimeType,
-                                    title: item.title || c.fileName,
-                                  })
-                                }
-                                className="min-h-[36px] rounded-xl bg-[#7C5CFF]/20 px-2.5 text-xs font-semibold text-[#5E43F3] dark:text-[#C4B5FD]"
-                              >
-                                Compartilhar
-                              </button>
-                            </div>
+                            <button
+                              type="button"
+                              aria-label={`Compartilhar ${kindLabel}`}
+                              title="Compartilhar"
+                              onClick={() =>
+                                void nativeBridge.shareMedia({
+                                  uris: c.mediaUri ? [c.mediaUri] : undefined,
+                                  filePaths: c.filePath ? [c.filePath] : undefined,
+                                  mimeType: c.mimeType,
+                                  title: item.title || c.fileName,
+                                })
+                              }
+                              className={iconButtonClass}
+                            >
+                              <Share2 className="h-[18px] w-[18px]" aria-hidden="true" />
+                            </button>
                           )}
                         </li>
                       );
@@ -447,97 +516,66 @@ export function HistoryView({
                   </ul>
                 )}
 
-                <div className="mt-3 flex flex-wrap gap-1.5">
+                <div className="mt-3 flex items-center gap-2">
                   {readyCarousel.length > 0 && hasVideo && (
                     <button
                       type="button"
+                      aria-label="Enviar pelo WhatsApp"
+                      title="Enviar pelo WhatsApp"
                       onClick={() =>
-                        void handleShareAllItems(
-                          item.title || 'Devwolf Downloader',
-                          carouselItems,
-                          true
-                        )
+                        void handleShareAllItems(item.title || 'Devwolf Downloader', carouselItems, true)
                       }
-                      className="dw-btn-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition"
+                      className={iconButtonClass}
                     >
-                      <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Status / WhatsApp</span>
+                      <WhatsAppIcon className="h-[18px] w-[18px] text-[#25D366]" />
                     </button>
                   )}
 
-                  {isMulti && readyCarousel.length > 0 ? (
+                  {readyCarousel.length > 0 && (
                     <button
                       type="button"
+                      aria-label={isMulti ? 'Compartilhar todos' : 'Compartilhar'}
+                      title={isMulti ? 'Compartilhar todos' : 'Compartilhar'}
                       onClick={() =>
-                        void handleShareAllItems(
-                          item.title || 'Devwolf Downloader',
-                          carouselItems,
-                          false
-                        )
-                      }
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#7C5CFF]/25 bg-[#7C5CFF]/10 px-3 text-xs font-medium text-[#4C3F91] transition hover:bg-[#7C5CFF]/20 dark:text-[#E0DBFF]"
-                    >
-                      <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Compartilhar todos</span>
-                    </button>
-                  ) : (
-                    primaryItem && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void openHistoryMedia(item.id, primaryItem)
-                          }
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#7C5CFF]/25 bg-[#7C5CFF]/10 px-3 text-xs font-medium text-[#4C3F91] transition hover:bg-[#7C5CFF]/20 dark:text-[#E0DBFF]"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>
-                            Abrir
-                            {primaryItem.sizeBytes
-                              ? ` (${formatBytes(primaryItem.sizeBytes)})`
-                              : ''}
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
+                        isMulti
+                          ? void handleShareAllItems(item.title || 'Devwolf Downloader', carouselItems, false)
+                          : primaryItem &&
                             void nativeBridge.shareMedia({
                               uris: primaryItem.mediaUri ? [primaryItem.mediaUri] : undefined,
                               filePaths: primaryItem.filePath ? [primaryItem.filePath] : undefined,
                               mimeType: primaryItem.mimeType,
                               title: item.title || primaryItem.fileName,
                             })
-                          }
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#7C5CFF]/25 bg-[#7C5CFF]/10 px-3 text-xs font-medium text-[#4C3F91] transition hover:bg-[#7C5CFF]/20 dark:text-[#E0DBFF]"
-                        >
-                          <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Compartilhar</span>
-                        </button>
-                      </>
-                    )
+                      }
+                      className={iconButtonClass}
+                    >
+                      <Share2 className="h-[18px] w-[18px]" aria-hidden="true" />
+                    </button>
+                  )}
+
+                  {canRetry(item, readyCarousel.length, missingItems.has(item.id)) && (
+                    <button
+                      type="button"
+                      onClick={() => void onRepeatDownload(item.normalized_url || item.original_url)}
+                      aria-label="Tentar de novo"
+                      title="Tentar de novo"
+                      className={iconButtonClass}
+                    >
+                      <RefreshCw className="h-[18px] w-[18px]" aria-hidden="true" />
+                    </button>
                   )}
 
                   <button
                     type="button"
-                    onClick={() => void onRepeatDownload(item.normalized_url || item.original_url)}
-                    aria-label="Repetir download"
-                    title="Repetir download"
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#7C5CFF]/25 bg-[#7C5CFF]/10 px-3 text-xs font-medium text-[#4C3F91] transition hover:bg-[#7C5CFF]/20 dark:text-[#E0DBFF]"
-                  >
-                    <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                  </button>
-
-                  <button
-                    type="button"
                     onClick={() => void handleCopy(item)}
-                    aria-label={copiedId === item.id ? 'URL copiada' : 'Copiar URL'}
-                    title={copiedId === item.id ? 'URL copiada' : 'Copiar URL'}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#7C5CFF]/25 bg-[#7C5CFF]/10 px-3 text-xs font-medium text-[#4C3F91] transition hover:bg-[#7C5CFF]/20 dark:text-[#E0DBFF]"
+                    aria-label={copiedId === item.id ? 'Link copiado' : 'Copiar link'}
+                    title={copiedId === item.id ? 'Link copiado' : 'Copiar link'}
+                    className={iconButtonClass}
                   >
                     {copiedId === item.id ? (
-                      <Check className="h-4 w-4 text-emerald-500" aria-hidden="true" />
+                      <Check className="h-[18px] w-[18px] text-emerald-500" aria-hidden="true" />
                     ) : (
-                      <Copy className="h-4 w-4" aria-hidden="true" />
+                      <Copy className="h-[18px] w-[18px]" aria-hidden="true" />
                     )}
                   </button>
 
@@ -546,9 +584,9 @@ export function HistoryView({
                     onClick={() => void handleDelete(item)}
                     aria-label="Remover do histórico"
                     title="Remover do histórico"
-                    className="ml-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#7C5CFF]/25 px-3 text-xs font-medium text-[#5B5482] transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-500 dark:text-[#A5A1C8] dark:hover:text-rose-300"
+                    className="ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-600 transition hover:bg-rose-500/20 active:scale-95 dark:text-rose-400"
                   >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Trash2 className="h-[18px] w-[18px]" aria-hidden="true" />
                   </button>
                 </div>
               </li>

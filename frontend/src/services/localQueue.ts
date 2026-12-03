@@ -590,6 +590,7 @@ export function localJobToHistoryItem(job: JobResponse): HistoryItem {
     format: job.format,
     quality: job.quality,
     status: job.status,
+    percent: typeof job.percent === 'number' ? job.percent : null,
     phase_label: cleanNullableString(job.phase_label) || getPhaseLabel(job.status),
     selected_engine: engine,
     execution_origin: 'local',

@@ -245,6 +245,8 @@ object LocalEngineManager {
         if (!autoUpdateInFlight.compareAndSet(false, true)) return
         try {
             val appCtx = context.applicationContext
+            // Ajustes → "Atualização automática do yt-dlp" desligada: só atualiza manualmente (Motores).
+            if (!NativePreferences.autoUpdateEngines(appCtx)) return
             if (activeDownloads.get() > 0 || manualUpdateInFlight.get()) return
 
             val vault = SecureVault(appCtx)

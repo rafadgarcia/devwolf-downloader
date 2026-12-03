@@ -86,10 +86,17 @@ class DevwolfNativePlugin : Plugin() {
         instance = this
         PerformanceTracker.markAppOpenCompleted()
 
-        // Drop downloaded app-update APKs that were already installed (or are stale).
+        // Drop downloaded app-update APKs that were already installed (or are stale), and download
+        // workspaces left behind when Android killed the process in the middle of a job.
         pluginScope.launch {
             try {
                 AppUpdateManager.cleanupObsoleteDownloads(appCtx)
+            } catch (_: Throwable) {
+            }
+            try {
+                JobWorkspaces.cleanupOrphans(JobWorkspaces.jobsRoot(appCtx.cacheDir)) { jobId ->
+                    DevwolfDownloadService.isJobTracked(jobId)
+                }
             } catch (_: Throwable) {
             }
         }
@@ -353,7 +360,8 @@ class DevwolfNativePlugin : Plugin() {
                 check(mimeType.startsWith("image/") || mimeType.startsWith("video/")) {
                     "Miniaturas só estão disponíveis para imagens e vídeos."
                 }
-                bitmap = createWhatsAppStatusThumbnail(context, sourceUri, mimeType)
+                val maxSize = call.getInt("maxSize") ?: DEFAULT_STATUS_THUMBNAIL_SIZE
+                bitmap = createWhatsAppStatusThumbnail(context, sourceUri, mimeType, maxSize)
                     ?: error("O Android não conseguiu gerar a miniatura deste arquivo.")
                 val output = ByteArrayOutputStream()
                 bitmap!!.compress(Bitmap.CompressFormat.JPEG, 78, output)
@@ -705,6 +713,17 @@ class DevwolfNativePlugin : Plugin() {
         }
     }
 
+    /** Stores the Settings toggles that native code applies on its own (engine auto-update, done notice). */
+    @PluginMethod
+    fun setNativePreferences(call: PluginCall) {
+        NativePreferences.save(
+            context.applicationContext,
+            autoUpdateEngines = call.getBoolean("autoUpdateEngines", true) ?: true,
+            notificationsEnabled = call.getBoolean("notificationsEnabled", true) ?: true,
+        )
+        call.resolve(JSObject().put("saved", true))
+    }
+
     /** Matches the Android status/navigation bars to the UI theme ("dark" or "light"). */
     @PluginMethod
     fun setSystemBarsTheme(call: PluginCall) {
@@ -854,22 +873,12 @@ class DevwolfNativePlugin : Plugin() {
     @PluginMethod
     fun clearTempCache(call: PluginCall) {
         launchCall(call, "Não foi possível limpar o cache.") {
-            var freed = 0L
-            var removed = 0
-            // Download workspaces belong to the service, which cleans them in its finally block.
-            context.cacheDir.listFiles()?.filter { it.name.startsWith("remote_") }?.forEach { dir ->
-                dir.walkBottomUp().forEach { f ->
-                    if (f.isFile) {
-                        val size = f.length()
-                        if (f.delete()) {
-                            freed += size
-                            removed++
-                        }
-                    } else {
-                        f.delete()
-                    }
-                }
+            // Workspaces of queued/running jobs are kept; leftovers of interrupted jobs are removed.
+            val workspaces = JobWorkspaces.cleanupOrphans(JobWorkspaces.jobsRoot(context.cacheDir)) { jobId ->
+                DevwolfDownloadService.isJobTracked(jobId)
             }
+            var freed = workspaces.bytesFreed
+            var removed = workspaces.filesRemoved
             val updateCleanup = AppUpdateManager.cleanupObsoleteDownloads(context.applicationContext)
             freed += updateCleanup.bytesFreed
             removed += updateCleanup.filesRemoved

@@ -204,6 +204,8 @@ export interface HistoryItem {
   quality: QualityOption | string;
   status: JobStatus;
   phase_label: string;
+  /** Progresso 0–100 de downloads em andamento (null quando o total é desconhecido). */
+  percent?: number | null;
   selected_engine?: EngineName | string | null;
   execution_origin?: EngineOrigin;
   display_engine?: string | null;

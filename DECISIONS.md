@@ -51,5 +51,21 @@
 - **Motivo**: Compatibilidade direta com a galeria Android e compartilhamento individual ou múltiplo (`ACTION_SEND_MULTIPLE`).
 
 ## 13. Redução de APK via ABI Splits + R8 e Continuidade de Assinatura
-- **Decisão**: Habilitar `splits.abi` (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `universalApk true`) e R8 (`minifyEnabled true`, `shrinkResources true`) no build `release`, mantendo assinatura compatível com a keystore de debug usada na `v2.0.0` (SHA-256 `d08e79...74`) quando `RELEASE_STORE_FILE` não estiver definido.
+- **Decisão**: Habilitar `splits.abi` (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `universalApk true`) e R8 (`minifyEnabled true`, `shrinkResources true`) no build `release`, mantendo assinatura compatível com a keystore de debug usada na `v2.0.0` (SHA-256 `d08e79...74`). *(Substituída em parte pela decisão 15.)*
 - **Motivo**: Reduzir o APK para celulares modernos `arm64-v8a` de ~217 MiB para ~58 MiB (~73% menor) mantendo atualização direta por cima da `v2.0.0` sem perda de dados/sessões.
+
+## 14. Repositório Público e Atualização pelo App (GitHub Releases)
+- **Decisão**: Tornar `rafadgarcia/devwolf-downloader` público e oferecer em **Ajustes → Atualizações** a instalação do APK do release mais recente, conferindo SHA-256, pacote e certificado antes de abrir o instalador do Android.
+- **Motivo**: Permitir atualização sem token no app e sem distribuir APKs por outros canais.
+
+## 15. Assinatura de Release Somente no CI Confiável
+- **Decisão**: A chave de release fica em segredos do GitHub e só é usada em push na `main` e em tags; pull requests recebem a chave de debug efêmera. A publicação da tag exige o mesmo certificado e `versionCode` maior que o release anterior. Build de release local sem keystore falha, salvo opt-in explícito (`DEVWOLF_ALLOW_DEBUG_SIGNING=true`).
+- **Motivo**: Garantir continuidade de assinatura para a atualização pelo app e evitar APKs oficiais de código não revisado.
+
+## 16. Remoção do Modo Status (WhatsApp)
+- **Decisão**: Retirar da interface (rc.14) e, depois, do serviço o recorte e a recodificação para Status do WhatsApp. O compartilhamento direto com o WhatsApp e a importação de Status continuam.
+- **Motivo**: Recurso pouco usado, caro em processamento e com código difícil de manter.
+
+## 17. Preferências Aplicadas pelo Android
+- **Decisão**: Opções dos Ajustes que o Android aplica sozinho (atualização automática do motor e aviso de conclusão) são espelhadas em `SharedPreferences` via `setNativePreferences`; a Economia de dados é aplicada pela interface ao escolher a qualidade.
+- **Motivo**: Uma chave de Ajustes que não tem efeito engana o usuário.

@@ -237,3 +237,11 @@ dialog::backdrop {
   width: 40%;
   animation: indeterminate-bar 1.4s ease-in-out infinite;
 }
+
+/* Faixas roláveis horizontais (filtros de plataforma): sem barra de rolagem visível. */
+.dw-no-scrollbar {
+  scrollbar-width: none;
+}
+.dw-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

@@ -33,6 +33,7 @@ import { HeroActionsModal } from './HeroActionsModal';
 import { MediaThumbnail } from './MediaThumbnail';
 import { OnboardingBanner } from './OnboardingBanner';
 import { PlatformIcon } from './PlatformIcon';
+import { getJobDisplayTitle } from '../utils/jobTitle';
 
 interface HomeViewProps {
   localJobs: JobResponse[];
@@ -168,14 +169,7 @@ export function HomeView({
         ? (heroJob.platform as PlatformId)
         : 'instagram'
     ];
-  const storyAuthor = heroJob?.platform === 'instagram'
-    ? heroJob.normalized_url.match(/^https?:\/\/[^/]+\/stories\/([a-z0-9._]+)(?:[/?#]|$)/i)?.[1]
-    : undefined;
-  const heroTitle = heroJob?.title?.trim() || (
-    storyAuthor && storyAuthor.toLowerCase() !== 'highlights'
-      ? `Story de @${storyAuthor}`
-      : `Download de ${heroMeta.label}`
-  );
+  const heroTitle = heroJob ? getJobDisplayTitle(heroJob) : '';
   const heroEngine = heroJob
     ? formatDisplayEngine(heroJob.current_engine || heroJob.selected_engine, 'local', heroJob.platform)
     : '';

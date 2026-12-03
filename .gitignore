@@ -88,3 +88,6 @@ docs/Rposty.apk
 docs/rev-eng/work/
 docs/rev-eng/sources/
 docs/rev-eng/evidence/jadx-export.log
+
+# Configuração local do Claude Code (ex.: launch.json do navegador integrado)
+.claude/

@@ -14,29 +14,13 @@ data class MediaProbeInfo(
     val width: Int,
     val height: Int,
     val durationSeconds: Double?,
-) {
-    fun isWhatsAppStatusCompliant(): Boolean {
-        val isMp4Like = formatName.split(',').any { it.trim().lowercase() in setOf("mp4", "mov", "m4a", "3gp", "3g2", "mj2") }
-        val isH264 = videoCodec?.lowercase() == "h264"
-        val isAacOrSilent = audioCodec == null || audioCodec.lowercase() == "aac"
-        val validPixFmt = pixFmt == null || pixFmt.lowercase() in setOf("yuv420p", "yuvj420p")
-        val reasonableResolution = width <= 1920 && height <= 1920
-        return isMp4Like && isH264 && isAacOrSilent && validPixFmt && reasonableResolution
-    }
-}
-
-data class ProcessedMediaItem(
-    val file: File,
-    val mimeType: String,
-    val durationSeconds: Double?,
-    val isSegment: Boolean,
-    val segmentIndex: Int?,
-    val isOriginal: Boolean,
 )
 
 /**
- * Handles WhatsApp Status Mode inspection, smart stream copy vs H.264/AAC MP4 transcode,
- * and optional segment splitting using bundled FFmpeg/FFprobe binaries (zero shell interpolation).
+ * FFmpeg/FFprobe helpers shared by the download pipeline and the engine status screen:
+ * locating the bundled binaries, probing media (argument lists only, never a shell) and
+ * guessing MIME types. The old WhatsApp Status Mode transcode/segment pipeline was removed
+ * together with its UI in rc.14.
  */
 object StatusModeProcessor {
 
@@ -151,185 +135,6 @@ object StatusModeProcessor {
         }
     }
 
-    fun buildStatusTranscodeArgs(
-        ffmpegPath: String,
-        inputPath: String,
-        outputPath: String,
-        probe: MediaProbeInfo?,
-    ): List<String> {
-        val base = mutableListOf(ffmpegPath, "-y", "-i", inputPath)
-        if (probe != null && probe.isWhatsAppStatusCompliant()) {
-            base.addAll(listOf("-c", "copy", "-movflags", "+faststart", outputPath))
-        } else {
-            // Preserve original aspect ratio while ensuring even dimensions for yuv420p/libx264
-            base.addAll(
-                listOf(
-                    "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",
-                    "-c:v", "libx264",
-                    "-preset", "veryfast",
-                    "-crf", "23",
-                    "-pix_fmt", "yuv420p",
-                    "-c:a", "aac",
-                    "-b:a", "128k",
-                    "-movflags", "+faststart",
-                    outputPath,
-                ),
-            )
-        }
-        return base
-    }
-
-    fun buildSegmentArgs(
-        ffmpegPath: String,
-        inputPath: String,
-        outputPattern: String,
-        segmentDurationSeconds: Int,
-    ): List<String> {
-        return listOf(
-            ffmpegPath,
-            "-y",
-            "-i", inputPath,
-            "-c", "copy",
-            "-map", "0",
-            "-f", "segment",
-            "-segment_time", segmentDurationSeconds.toString(),
-            "-reset_timestamps", "1",
-            "-movflags", "+faststart",
-            outputPattern,
-        )
-    }
-
-    fun processForStatusMode(
-        context: Context,
-        sourceFile: File,
-        workDir: File,
-        segmentDurationSeconds: Int?,
-        keepOriginal: Boolean,
-    ): List<ProcessedMediaItem> {
-        val mimeGuess = guessMimeType(sourceFile.name)
-        if (mimeGuess.startsWith("image/") || mimeGuess.startsWith("audio/")) {
-            return listOf(
-                ProcessedMediaItem(
-                    file = sourceFile,
-                    mimeType = mimeGuess,
-                    durationSeconds = if (mimeGuess.startsWith("audio/")) probeDurationLightweight(sourceFile) else null,
-                    isSegment = false,
-                    segmentIndex = null,
-                    isOriginal = true,
-                ),
-            )
-        }
-
-        LocalEngineManager.ensureFfmpegInitialized(context)
-        val ffmpeg = findFfmpegBinary(context)
-        val probe = probe(context, sourceFile)
-        val env = buildEnv(context)
-
-        // Non-video media (images/audio) bypass Status video transcoding
-        if (probe != null && probe.videoCodec == null) {
-            return listOf(
-                ProcessedMediaItem(
-                    file = sourceFile,
-                    mimeType = guessMimeType(sourceFile.name),
-                    durationSeconds = probe.durationSeconds,
-                    isSegment = false,
-                    segmentIndex = null,
-                    isOriginal = true,
-                ),
-            )
-        }
-
-        if (ffmpeg == null) {
-            return listOf(
-                ProcessedMediaItem(
-                    file = sourceFile,
-                    mimeType = guessMimeType(sourceFile.name),
-                    durationSeconds = probe?.durationSeconds,
-                    isSegment = false,
-                    segmentIndex = null,
-                    isOriginal = true,
-                ),
-            )
-        }
-
-        val baseName = sourceFile.nameWithoutExtension.replace(Regex("""[^a-zA-Z0-9._-]"""), "_").take(48)
-            .ifBlank { "devwolf_media" }
-        val statusOut = File(workDir, "${baseName}_status.mp4")
-
-        val statusFile: File = if (probe != null && probe.isWhatsAppStatusCompliant() && sourceFile.extension.lowercase() == "mp4") {
-            // Already compliant H.264/AAC MP4 — avoid unnecessary recompression
-            if (keepOriginal) {
-                sourceFile.copyTo(statusOut, overwrite = true)
-                statusOut
-            } else {
-                sourceFile
-            }
-        } else {
-            val args = buildStatusTranscodeArgs(ffmpeg.absolutePath, sourceFile.absolutePath, statusOut.absolutePath, probe)
-            val ok = runProcessSuccess(args, env, 300)
-            if (ok && statusOut.exists() && statusOut.length() > 0L) {
-                statusOut
-            } else {
-                sourceFile
-            }
-        }
-
-        val results = mutableListOf<ProcessedMediaItem>()
-        if (keepOriginal && statusFile.absolutePath != sourceFile.absolutePath) {
-            results.add(
-                ProcessedMediaItem(
-                    file = sourceFile,
-                    mimeType = guessMimeType(sourceFile.name),
-                    durationSeconds = probe?.durationSeconds,
-                    isSegment = false,
-                    segmentIndex = null,
-                    isOriginal = true,
-                ),
-            )
-        }
-
-        val durationSec = probe?.durationSeconds
-        if (segmentDurationSeconds != null &&
-            segmentDurationSeconds >= 5 &&
-            (durationSec == null || durationSec > segmentDurationSeconds + 1.0)
-        ) {
-            val segPattern = File(workDir, "${baseName}_part%02d.mp4").absolutePath
-            val segArgs = buildSegmentArgs(ffmpeg.absolutePath, statusFile.absolutePath, segPattern, segmentDurationSeconds)
-            val segOk = runProcessSuccess(segArgs, env, 240)
-            val segmentFiles = workDir.listFiles { f ->
-                f.isFile && f.name.startsWith("${baseName}_part") && f.extension.lowercase() == "mp4" && f.length() > 0L
-            }?.sortedBy { it.name }.orEmpty()
-
-            if (segOk && segmentFiles.isNotEmpty()) {
-                segmentFiles.forEachIndexed { idx, segFile ->
-                    results.add(
-                        ProcessedMediaItem(
-                            file = segFile,
-                            mimeType = "video/mp4",
-                            durationSeconds = probe(context, segFile)?.durationSeconds,
-                            isSegment = true,
-                            segmentIndex = idx + 1,
-                            isOriginal = false,
-                        ),
-                    )
-                }
-                return results
-            }
-        }
-
-        results.add(
-            ProcessedMediaItem(
-                file = statusFile,
-                mimeType = guessMimeType(statusFile.name),
-                durationSeconds = probe(context, statusFile)?.durationSeconds ?: probe?.durationSeconds,
-                isSegment = false,
-                segmentIndex = null,
-                isOriginal = statusFile.absolutePath == sourceFile.absolutePath,
-            ),
-        )
-        return results
-    }
-
     fun guessMimeType(fileName: String): String {
         return when (fileName.substringAfterLast('.', "").lowercase()) {
             "mp4", "m4v" -> "video/mp4"
@@ -360,22 +165,6 @@ object StatusModeProcessor {
             if (proc.exitValue() == 0) out else null
         } catch (_: Exception) {
             null
-        }
-    }
-
-    private fun runProcessSuccess(cmd: List<String>, env: Map<String, String>, timeoutSec: Long): Boolean {
-        return try {
-            val pb = ProcessBuilder(cmd).redirectErrorStream(true)
-            pb.environment().putAll(env)
-            val proc = pb.start()
-            proc.inputStream.bufferedReader().forEachLine { }
-            if (!proc.waitFor(timeoutSec, TimeUnit.SECONDS)) {
-                proc.destroyForcibly()
-                return false
-            }
-            proc.exitValue() == 0
-        } catch (_: Exception) {
-            false
         }
     }
 }

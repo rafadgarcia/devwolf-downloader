@@ -284,7 +284,8 @@ export function SettingsView({
 
   return (
     <div className="space-y-4 pb-8">
-      <h2 className="text-base font-bold text-[#1E1940] dark:text-[#F5F3FF]">Configurações</h2>
+      {/* O cabeçalho já mostra "Configurações"; o título fica só para leitores de tela. */}
+      <h2 className="sr-only">Configurações</h2>
 
       {error && (
         <div
@@ -391,7 +392,7 @@ export function SettingsView({
               Atualização automática do yt-dlp
             </p>
             <p className="text-xs text-[#5B5482] dark:text-[#A5A1C8]">
-              Verificar novas versões do motor quando sem downloads ativos
+              Atualiza o motor sozinho a cada 24 h, sem downloads ativos. Desligado, só pela aba Motores
             </p>
           </div>
           <button
@@ -441,16 +442,16 @@ export function SettingsView({
         <div className="flex items-center justify-between gap-4 p-4">
           <div>
             <p className="text-sm font-semibold text-[#1E1940] dark:text-[#F5F3FF]">
-              Notificações nativas
+              Aviso de download concluído
             </p>
             <p className="text-xs text-[#5B5482] dark:text-[#A5A1C8]">
-              Exibir progresso e conclusão em segundo plano no Android
+              Notificar quando o download terminar. O aviso de progresso é exigido pelo Android
             </p>
           </div>
           <button
             type="button"
             role="switch"
-            aria-label="Notificações nativas"
+            aria-label="Aviso de download concluído"
             aria-checked={settings.notifications_enabled}
             disabled={savingKey === 'notifications_enabled'}
             onClick={() =>
@@ -470,7 +471,7 @@ export function SettingsView({
               Economia de dados
             </p>
             <p className="text-xs text-[#5B5482] dark:text-[#A5A1C8]">
-              Priorizar arquivos menores (até 720p) quando disponível
+              Limita vídeos a 720p (em vez de Melhor ou 1080p)
             </p>
           </div>
           <button

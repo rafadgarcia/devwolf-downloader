@@ -156,13 +156,18 @@ export interface AppUpdateProgressEvent {
   percent: number | null;
 }
 
+export interface NativePreferences {
+  autoUpdateEngines: boolean;
+  notificationsEnabled: boolean;
+}
+
 export interface DevwolfNativePlugin {
   readClipboard(): Promise<{ text: string | null }>;
   setClipboardBubbleEnabled(opts: { enabled: boolean }): Promise<{ enabled: boolean }>;
   getClipboardBubbleStatus(): Promise<{ enabled: boolean; permissionGranted: boolean }>;
   pickWhatsAppStatusesFolder(opts: { defaultLocation?: boolean }): Promise<{ cancelled: boolean; items: WhatsAppStatusItem[] }>;
   getWhatsAppStatuses(): Promise<{ linked: boolean; items: WhatsAppStatusItem[] }>;
-  getWhatsAppStatusThumbnail(opts: { uri: string }): Promise<{ thumbnailDataUrl: string }>;
+  getWhatsAppStatusThumbnail(opts: { uri: string; maxSize?: number }): Promise<{ thumbnailDataUrl: string }>;
   importWhatsAppStatus(opts: { uri: string; mimeType: string }): Promise<{ mediaUri: string; displayPath: string; fileName: string }>;
   getPendingShareIntent(): Promise<{ intent: ShareIntentPayload | null }>;
   clearPendingShareIntent(opts: { id: string }): Promise<void>;
@@ -264,6 +269,7 @@ export interface DevwolfNativePlugin {
   ): Promise<PluginListenerHandle>;
   getAppUpdateState(): Promise<AppUpdateState>;
   setSystemBarsTheme(opts: { theme: 'dark' | 'light' }): Promise<{ applied: boolean }>;
+  setNativePreferences(opts: NativePreferences): Promise<{ saved: boolean }>;
   checkAppUpdate(opts: { includePreReleases: boolean }): Promise<AppUpdateState>;
   downloadAppUpdate(): Promise<AppUpdateState>;
   cancelAppUpdateDownload(): Promise<{ cancelled: boolean }>;
@@ -337,9 +343,10 @@ export const nativeBridge = {
     return DevwolfNative.getWhatsAppStatuses();
   },
 
-  async getWhatsAppStatusThumbnail(uri: string): Promise<string> {
+  /** Miniatura de um Status; `maxSize` maior (até 1440 px) é usado na prévia em tela cheia. */
+  async getWhatsAppStatusThumbnail(uri: string, maxSize?: number): Promise<string> {
     if (!isNativeAndroid()) throw new Error('Miniaturas de Status disponíveis no Android.');
-    const result = await DevwolfNative.getWhatsAppStatusThumbnail({ uri });
+    const result = await DevwolfNative.getWhatsAppStatusThumbnail(maxSize ? { uri, maxSize } : { uri });
     return result.thumbnailDataUrl;
   },
 
@@ -672,6 +679,16 @@ export const nativeBridge = {
     return () => {
       void handle.remove();
     };
+  },
+
+  /** Envia ao Android as preferências que ele aplica sozinho (motor e notificações). */
+  async setNativePreferences(prefs: NativePreferences): Promise<void> {
+    if (!isNativePlatform()) return;
+    try {
+      await DevwolfNative.setNativePreferences(prefs);
+    } catch {
+      // Versões antigas do app nativo não têm o método.
+    }
   },
 
   /** Pinta a barra de status/navegação do Android conforme o tema da interface. */

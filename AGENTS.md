@@ -21,7 +21,7 @@ Normas permanentes de desenvolvimento, propriedade de arquivos, contratos entre 
 - **`@android-performance`**:
   - `android/app/build.gradle`, `android/build.gradle`, `android/gradle.properties`, `android/app/proguard-rules.pro`
   - `android/app/src/main/AndroidManifest.xml`
-  - `DevwolfDownloadService.kt`, `DevwolfNativePlugin.kt`, `ClipboardBubbleService.kt`, `MainActivity.kt`, `LocalEngineManager.kt`, `LocalQueueStore.kt`, `MediaStoreHelper.kt`, `StatusModeProcessor.kt`, `PerformanceTracker.kt`, `AppUpdateManager.kt`
+  - `DevwolfDownloadService.kt`, `DevwolfNativePlugin.kt`, `ClipboardBubbleService.kt`, `MainActivity.kt`, `NativePreferences.kt`, `JobWorkspaces.kt`, `LocalEngineManager.kt`, `LocalQueueStore.kt`, `MediaStoreHelper.kt`, `StatusModeProcessor.kt`, `PerformanceTracker.kt`, `AppUpdateManager.kt`
   - `StatusModeProcessorTest.kt`, `PerformanceAndErrorContractTest.kt`, `AppUpdateManagerTest.kt`
   - `.github/workflows/ci.yml`, `AGENTS.md`, `TASKS.md`, `DECISIONS.md`, `CHANGELOG.md`, `README.md`, `graphify-out/**`
 - **`@frontend-integration`**:
@@ -35,7 +35,7 @@ Normas permanentes de desenvolvimento, propriedade de arquivos, contratos entre 
 - **YouTube / Shorts**, **TikTok**, **Facebook**, **Twitter/X**: `yt-dlp` em passo único (`--no-simulate --no-warnings --print before_dl:...`) com fallback para resolvedor local de imagens no Twitter/X.
 - **YouTube — imagens**: posts da comunidade (`/post/<id>`, `.../community?lb=<id>`) e links de vídeo com formato `image` (miniatura `maxresdefault` → `sddefault` → `hqdefault`) vão direto ao resolvedor local (`GALLERY_DL_LOCAL`), sem fallback (o `yt-dlp` só extrai vídeo). Imagens `yt3.ggpht.com` são pedidas em tamanho original (`=s0`) e o tipo real (JPEG/PNG/WebP/GIF) vem do `Content-Type`.
 - **Threads**: `ThreadsNativeResolver` (DNR) -> fallback `yt-dlp` somente em erros recuperáveis.
-- **Inicialização preguiçosa (`lazy`)**: `YoutubeDL`/Python e `FFmpeg` nunca são inicializados em jobs resolvidos pelo DNR ou resolvedores locais (exceto `FFmpeg` sob demanda se Modo Status estiver ativo para vídeo).
+- **Inicialização preguiçosa (`lazy`)**: `YoutubeDL`/Python e `FFmpeg` nunca são inicializados em jobs resolvidos pelo DNR ou resolvedores locais (`FFmpeg` só é usado pelo `yt-dlp` para mesclar vídeo e áudio).
 - A tabela `PLATFORM_ROUTING_TABLE` (`frontend/src/services/hybridOrchestrator.ts`) deve espelhar exatamente `EngineRouter.CAPABILITY_TABLE`.
 - **Concorrência**: no máximo `DevwolfDownloadService.MAX_CONCURRENT_DOWNLOADS` (2) jobs executam ao mesmo tempo; os demais ficam `queued` e contam como downloads ativos (bloqueiam atualização do motor e parada do serviço).
 
@@ -55,7 +55,8 @@ Normas permanentes de desenvolvimento, propriedade de arquivos, contratos entre 
 - Arquivos `.zip` ou MIME desconhecidos são rejeitados pelo `MediaStoreHelper` e nunca registrados como vídeo.
 
 ### Bridge `DevwolfNative` e Telemetria Local
-- Métodos principais: `readClipboard`, `getPendingShareIntent`, `clearPendingShareIntent`, `returnToSourceApp`, `startLocalDownload`, `cancelLocalDownload`, `getLocalDownloadQueue`, `clearLocalDownloadHistory`, `checkMediaExists`, `saveToGallery`, `shareMedia`, `openMedia`, `deleteMedia`, `getLocalEngineStatus`, `updateLocalEngine`, `rollbackLocalEngine`, `getDiagnosticsReport`, `openInstagramLoginWebView`, `openPlatformLoginWebView`, `getPlatformSessions`, `savePlatformSession`, `revokePlatformSession`, `clearTempCache`, `getAppUpdateState`, `checkAppUpdate`, `downloadAppUpdate`, `cancelAppUpdateDownload`, `deleteDownloadedAppUpdate`, `installAppUpdate` (evento `appUpdateProgress`).
+- Métodos principais: `readClipboard`, `getPendingShareIntent`, `clearPendingShareIntent`, `returnToSourceApp`, `startLocalDownload`, `cancelLocalDownload`, `getLocalDownloadQueue`, `clearLocalDownloadHistory`, `checkMediaExists`, `saveToGallery`, `shareMedia`, `openMedia`, `deleteMedia`, `getLocalEngineStatus`, `updateLocalEngine`, `rollbackLocalEngine`, `getDiagnosticsReport`, `openInstagramLoginWebView`, `openPlatformLoginWebView`, `getPlatformSessions`, `savePlatformSession`, `revokePlatformSession`, `clearTempCache`, `getAppUpdateState`, `checkAppUpdate`, `downloadAppUpdate`, `cancelAppUpdateDownload`, `deleteDownloadedAppUpdate`, `installAppUpdate` (evento `appUpdateProgress`), `setSystemBarsTheme`, `setNativePreferences`.
+- **Preferências aplicadas pelo Android**: `setNativePreferences` grava `autoUpdateEngines` e `notificationsEnabled` (`NativePreferences`); a interface envia os valores ao abrir e a cada mudança. A Economia de dados é aplicada pela interface (qualidade máxima 720p).
 - Evento `localDownloadProgress`: emitido no máximo a cada 250 ms por job durante o download (`PROGRESS_EMIT_INTERVAL_MS`) e sempre em mudanças de status. A fila nativa (`LocalQueueStore`) é a fonte de verdade; o `localStorage` do frontend é apenas cache.
 - Um job em estado final (`ready`, `failed`, `cancelled`) nunca é sobrescrito por um cancelamento tardio.
 - `PerformanceTracker` registra apenas métricas locais (`appOpenMs`, `clipboardDetectMs`, `engineInitMs`, `resolutionMs`, `ttfbMs`, `transferMs`, `processingMs`, `galleryPublishMs`, `totalJobMs`, `httpRequestCount`, `engineUsed`, `strategyUsed`) e sanitiza logs antes de expor `sanitizedLog`.

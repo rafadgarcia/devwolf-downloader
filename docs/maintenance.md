@@ -34,7 +34,7 @@ cd ../android && ./gradlew testDebugUnitTest assembleRelease
 
 ## 4. Versionamento
 
-A cada release, atualize juntos: `versionCode`/`versionName` em `android/app/build.gradle`, `version` em `frontend/package.json`, `REDDIT_OAUTH_USER_AGENT` em `InstagramSessionActivity.kt`, `CHANGELOG.md` e `TASKS.md`.
+A cada release, atualize juntos: `versionCode`/`versionName` em `android/app/build.gradle`, `version` em `frontend/package.json`, `CHANGELOG.md` e `TASKS.md`.
 
 ## 5. Publicação de releases para a atualização no app
 

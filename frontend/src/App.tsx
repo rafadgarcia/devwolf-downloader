@@ -21,6 +21,7 @@ import {
 } from './services/localQueue';
 import { nativeBridge, type ShareIntentPayload } from './services/nativeBridge';
 import { loadLocalSettings, saveLocalSettings } from './services/settingsStorage';
+import { applyDataSaver } from './utils/dataSaver';
 import {
   clearPendingShareFromSession,
   collectPendingShare,
@@ -212,6 +213,15 @@ export function App() {
     void nativeBridge.setSystemBarsTheme(settings.theme === 'light' ? 'light' : 'dark');
   }, [settings.theme]);
 
+  // Preferências que o Android precisa ler mesmo sem a interface aberta (atualização automática
+  // do motor e aviso de download concluído).
+  useEffect(() => {
+    void nativeBridge.setNativePreferences({
+      autoUpdateEngines: settings.auto_update_engines,
+      notificationsEnabled: settings.notifications_enabled,
+    });
+  }, [settings.auto_update_engines, settings.notifications_enabled]);
+
   const startJob = useCallback(
     async (
       rawUrl: string,
@@ -248,7 +258,7 @@ export function App() {
       }
 
       const fmt = options.format ?? selectedFormat;
-      const qual = options.quality ?? selectedQuality;
+      const qual = applyDataSaver(options.quality ?? selectedQuality, settings.data_saver);
       const statusMode = false;
       const segmentDuration = null;
       const keepOriginal = false;
@@ -329,6 +339,7 @@ export function App() {
       selectedFormat,
       selectedQuality,
       setActiveJob,
+      settings.data_saver,
     ]
   );
 

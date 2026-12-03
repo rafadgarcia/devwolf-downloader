@@ -1641,13 +1641,17 @@ class GalleryDlLocalResolver(
             }
         }
 
-        fun buildRedditApiUserAgent(username: String?): String {
+        /**
+         * Reddit API User-Agent (`<plataforma>:<app id>:<versão> (by /u/<usuário>)`). A versão vem do
+         * build, então nunca fica desatualizada em relação ao release instalado.
+         */
+        fun buildRedditApiUserAgent(
+            username: String?,
+            versionName: String = com.devwolf.downloader.BuildConfig.VERSION_NAME,
+        ): String {
             val cleanUser = username?.trim()?.removePrefix("/u/")?.removePrefix("u/")?.takeIf { it.isNotBlank() }
-            return if (cleanUser != null) {
-                "android:com.devwolf.downloader:v3.0.0-rc.11 (by /u/$cleanUser)"
-            } else {
-                "android:com.devwolf.downloader:v3.0.0-rc.11"
-            }
+            val base = "android:com.devwolf.downloader:v$versionName"
+            return if (cleanUser != null) "$base (by /u/$cleanUser)" else base
         }
 
         fun classifyRedditHttpError(
