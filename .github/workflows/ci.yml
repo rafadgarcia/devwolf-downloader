@@ -43,8 +43,35 @@ jobs:
     name: Android APK (Gradle + R8 + ABI Splits)
     runs-on: ubuntu-latest
     needs: [frontend-build-and-test]
+    outputs:
+      version-name: ${{ steps.version.outputs.name }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      # Every published build needs a unique, increasing version so the phone can update over the
+      # installed app (Android) and the in-app updater sees it as newer (SemVer):
+      # - tag v3.0.0-rc.16 -> 3.0.0-rc.16
+      # - push to main     -> <base>.<run>, e.g. 3.0.0-rc.15.212 (base without "-": <base>-dev.<run>)
+      # - pull request     -> <base> (debug key, never published)
+      # versionCode = 31000000 + run number, always above the old manual codes (3001x).
+      - name: Compute build version
+        id: version
+        shell: bash
+        run: |
+          base="$(grep -oE 'DEVWOLF_VERSION_NAME"\) \?: "[^"]+"' android/app/build.gradle | sed -E 's/.*"([^"]+)"$/\1/')"
+          [[ -n "$base" ]]
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            name="${GITHUB_REF_NAME#v}"
+          elif [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
+            if [[ "$base" == *-* ]]; then name="$base.$GITHUB_RUN_NUMBER"; else name="$base-dev.$GITHUB_RUN_NUMBER"; fi
+          else
+            name="$base"
+          fi
+          code=$((31000000 + GITHUB_RUN_NUMBER))
+          echo "DEVWOLF_VERSION_NAME=$name" >> "$GITHUB_ENV"
+          echo "DEVWOLF_VERSION_CODE=$code" >> "$GITHUB_ENV"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "Build version: $name ($code)"
 
       - name: Download frontend dist
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
@@ -139,14 +166,20 @@ jobs:
           name: devwolf-downloader-apks
           path: android/app/build/outputs/apk/**/*.apk
 
+  # Publishes a release for every trusted build: push to main = automatic pre-release, version
+  # tag = regular release. The phone then updates from Ajustes → Atualizações.
   publish-release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     needs: android-apk
+    concurrency:
+      group: publish-release
+      cancel-in-progress: false
     permissions:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
+      VERSION_NAME: ${{ needs.android-apk.outputs.version-name }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -163,9 +196,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tag="$GITHUB_REF_NAME"
-          previous="$(git tag --list 'v[0-9]*' --sort=-version:refname | awk -v tag="$tag" 'found && !printed {print; printed=1} $0 == tag {found=1}')"
-          [[ -n "$previous" ]]
+          tag="v$VERSION_NAME"
+          [[ "$tag" != "v" ]]
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; nothing to publish."
+            exit 0
+          fi
+          # Most recent published release (regular or automatic) is the signing/version baseline.
+          previous="$(gh release list --limit 30 --json tagName,isDraft -q '[.[] | select(.isDraft | not) | .tagName][0]')"
+          [[ -n "$previous" && "$previous" != "$tag" ]]
           git merge-base --is-ancestor "$previous" HEAD
           tools="$ANDROID_HOME/build-tools/36.0.0"
           mkdir -p previous release
@@ -187,8 +226,21 @@ jobs:
             [[ "$(fingerprint "$apk")" == "$expected" ]]
             cp "$apk" "release/devwolf-downloader-$tag-$abi-release.apk"
           done
-          awk -v version="${tag#v}" '/^## \[/ {if (found) exit; found=(index($0, "## [" version "]") == 1); next} found {print}' CHANGELOG.md > release-notes.md
-          grep -q '[^[:space:]]' release-notes.md
-          flags=()
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            awk -v version="${tag#v}" '/^## \[/ {if (found) exit; found=(index($0, "## [" version "]") == 1); next} found {print}' CHANGELOG.md > release-notes.md
+            grep -q '[^[:space:]]' release-notes.md
+            flags=(--verify-tag)
+            title="Devwolf Downloader $tag"
+          else
+            {
+              echo "Build automático da main (${GITHUB_SHA:0:7}), para testes."
+              echo
+              echo "Mudanças desde $previous:"
+              git log --no-merges --format='- %s' "$previous..HEAD"
+            } > release-notes.md
+            # The tag is created on this exact commit; GITHUB_TOKEN events do not start another run.
+            flags=(--target "$GITHUB_SHA")
+            title="Devwolf Downloader $tag (build automático)"
+          fi
           if [[ "$tag" == *-* ]]; then flags+=(--prerelease); fi
-          gh release create "$tag" --verify-tag --title "Devwolf Downloader $tag" --notes-file release-notes.md "${flags[@]}" release/*.apk
+          gh release create "$tag" --title "$title" --notes-file release-notes.md "${flags[@]}" release/*.apk

@@ -16,6 +16,9 @@ Todas as mudanças notáveis do projeto são registradas neste arquivo.
 - **Baixados**: ações só com ícones numa linha (WhatsApp, Compartilhar, Copiar link e Excluir em vermelho); tocar na miniatura abre a mídia; **Tentar de novo** só aparece em downloads que falharam, foram cancelados ou ficaram sem mídia; cards de falha ficam vermelhos.
 - **WhatsApp Status**: tocar na miniatura abre uma prévia em tela cheia (vídeos tocam no player do Android) sem salvar; o botão de baixar fica embaixo, junto ao nome do arquivo.
 
+### CI
+- Cada push na `main` publica um pre-release automático (`v<base>.<execução>`, ex.: `v3.0.0-rc.15.231`) com os APKs assinados pela chave oficial, para atualizar o celular em **Ajustes → Atualizações**. O `versionCode` passa a ser `31000000 + número da execução`.
+
 ### Removido
 - Pipeline de processamento do Modo Status (sem uso desde a rc.14) e a limpeza de pastas `remote_` da arquitetura com VPS.
 

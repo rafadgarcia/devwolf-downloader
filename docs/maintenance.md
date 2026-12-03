@@ -34,11 +34,21 @@ cd ../android && ./gradlew testDebugUnitTest assembleRelease
 
 ## 4. Versionamento
 
-A cada release, atualize juntos: `versionCode`/`versionName` em `android/app/build.gradle`, `version` em `frontend/package.json`, `CHANGELOG.md` e `TASKS.md`.
+A versão base fica em `android/app/build.gradle` (`versionName`, hoje `3.0.0-rc.15`). O CI sobrescreve a versão de cada build (`DEVWOLF_VERSION_NAME`/`DEVWOLF_VERSION_CODE`):
+
+| Evento | `versionName` | Publicação |
+| --- | --- | --- |
+| Push na `main` | `<base>.<execução>` (ex.: `3.0.0-rc.15.231`); base sem `-` vira `<base>-dev.<execução>` | Pre-release automático, chave oficial |
+| Tag `v*` | igual à tag (ex.: `3.0.0-rc.16`) | Release com as notas do `CHANGELOG.md` |
+| Pull request | `<base>` | Nenhuma (chave de teste) |
+
+O `versionCode` é sempre `31000000 + número da execução`, então todo build publicado instala por cima do anterior. Builds locais usam os valores de fallback do `build.gradle` (`30015`) e, por isso, não atualizam um app instalado a partir do GitHub.
+
+Para um release nomeado, atualize juntos a base em `android/app/build.gradle`, `version` em `frontend/package.json`, `CHANGELOG.md` e `TASKS.md`, e crie a tag. Depois de um release estável (base sem `-`), suba a base para a próxima versão de teste (ex.: `3.0.1-rc.1`) para que os builds automáticos continuem sendo oferecidos como atualização.
 
 ## 5. Publicação de releases para a atualização no app
 
-A seção **Ajustes → Atualizações** lê os releases públicos do GitHub. Para um release ser oferecido:
+A seção **Ajustes → Atualizações** lê os releases públicos do GitHub. Cada push na `main` publica um pre-release automático (`build automático`), visível com **Incluir versões de teste** ligado. Para um release ser oferecido:
 
 - A tag segue SemVer (`v3.0.0`, `v3.0.0-rc.11`). Pre-releases só aparecem com **Incluir versões de teste** ligado.
 - Os APKs são anexados como `devwolf-downloader-<tag>-<abi>-release.apk` (ex.: `-arm64-v8a-`, `-armeabi-v7a-`, `-x86_64-`) e `devwolf-downloader-<tag>-universal-release.apk`.

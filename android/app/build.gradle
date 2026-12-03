@@ -23,8 +23,10 @@ android {
         applicationId "com.devwolf.downloader"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 30015
-        versionName "3.0.0-rc.15"
+        // Base da versão. O CI sobrescreve com DEVWOLF_VERSION_CODE/NAME para que cada build
+        // publicado (push na main ou tag) tenha versão crescente e possa ser instalado por cima.
+        versionCode((System.getenv("DEVWOLF_VERSION_CODE") ?: "30015").toInteger())
+        versionName(System.getenv("DEVWOLF_VERSION_NAME") ?: "3.0.0-rc.15")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         aaptOptions {
