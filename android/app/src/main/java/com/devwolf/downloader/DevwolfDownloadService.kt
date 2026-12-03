@@ -851,7 +851,7 @@ class DevwolfDownloadService : Service() {
                 engineVersion = activeEngineVersion,
                 strategyUsed = activeStrategy,
                 status = "processing",
-                phaseLabel = "Processando mídia...",
+                phaseLabel = "Salvando na galeria…",
                 bytesDownloaded = totalPrepBytes,
                 totalBytes = totalPrepBytes,
                 percent = 95.0,
@@ -898,7 +898,13 @@ class DevwolfDownloadService : Service() {
                         cause = storageEx,
                     )
                 }
-                val thumbDataUrl = MediaStoreHelper.generateThumbnailDataUrl(item.file, saved.mimeType)
+                val thumbDataUrl = if (saved.mediaType == "video") {
+                    MediaStoreHelper.readVideoPreview {
+                        MediaStoreHelper.generateThumbnailDataUrl(item.file, saved.mimeType)
+                    }
+                } else {
+                    MediaStoreHelper.generateThumbnailDataUrl(item.file, saved.mimeType)
+                }
                 if (heroThumbnailDataUrl == null && !thumbDataUrl.isNullOrBlank()) {
                     heroThumbnailDataUrl = thumbDataUrl
                 }
@@ -1260,7 +1266,9 @@ class DevwolfDownloadService : Service() {
                 else -> "video"
             }
             val dur = if (type != "image") {
-                ytdlpMeta?.durationSeconds ?: StatusModeProcessor.probeDurationLightweight(rawFile)
+                ytdlpMeta?.durationSeconds ?: MediaStoreHelper.readVideoPreview {
+                    StatusModeProcessor.probeDurationLightweight(rawFile)
+                }
             } else {
                 null
             }
@@ -1326,7 +1334,18 @@ class DevwolfDownloadService : Service() {
                     "480p" -> "bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=480]+bestaudio/best[height<=480]/best"
                     else -> "bestvideo[ext=mp4]+bestaudio[ext=m4a]/bestvideo+bestaudio/best"
                 }
-                addOption("-f", fmtExpr)
+                // X serves animated GIFs as silent video streams.
+                val videoOnlyFallback = if (platform == "twitter") {
+                    when (quality) {
+                        "1080p" -> "/bestvideo[height<=1080]/bestvideo"
+                        "720p" -> "/bestvideo[height<=720]/bestvideo"
+                        "480p" -> "/bestvideo[height<=480]/bestvideo"
+                        else -> "/bestvideo"
+                    }
+                } else {
+                    ""
+                }
+                addOption("-f", fmtExpr + videoOnlyFallback)
                 addOption("--merge-output-format", "mp4")
             }
 

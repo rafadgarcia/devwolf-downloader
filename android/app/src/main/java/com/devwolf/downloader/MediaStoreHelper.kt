@@ -16,6 +16,12 @@ import androidx.core.content.FileProvider
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.SynchronousQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 data class SavedMediaResult(
     val mediaUri: String,
@@ -76,6 +82,31 @@ object MediaStoreHelper {
     }
     const val THUMBNAIL_MAX_DIM = 480
     const val THUMBNAIL_JPEG_QUALITY = 75
+
+    // A native decoder can ignore interruption. Never queue work behind a stalled decoder.
+    private val videoPreviewExecutor = ThreadPoolExecutor(
+        0, 1, 30L, TimeUnit.SECONDS, SynchronousQueue(),
+    )
+
+    internal fun <T> readVideoPreview(block: () -> T): T? {
+        val task = try {
+            videoPreviewExecutor.submit<T> { block() }
+        } catch (_: RejectedExecutionException) {
+            return null
+        }
+        return try {
+            task.get(3, TimeUnit.SECONDS)
+        } catch (_: TimeoutException) {
+            task.cancel(true)
+            null
+        } catch (_: InterruptedException) {
+            task.cancel(true)
+            Thread.currentThread().interrupt()
+            null
+        } catch (_: ExecutionException) {
+            null
+        }
+    }
 
     internal fun calculateInSampleSize(rawWidth: Int, rawHeight: Int, maxDim: Int = THUMBNAIL_MAX_DIM): Int {
         var inSampleSize = 1
@@ -221,6 +252,8 @@ object MediaStoreHelper {
         val safeName = sanitizeFileName(preferredName ?: sourceFile.name, sourceFile.extension.ifBlank { defaultExt })
         val (detectedW, detectedH) = if (widthHint != null && heightHint != null) {
             widthHint to heightHint
+        } else if (mediaType == "video") {
+            readVideoPreview { probeDimensions(sourceFile, mediaType) } ?: (null to null)
         } else {
             probeDimensions(sourceFile, mediaType)
         }
@@ -246,22 +279,26 @@ object MediaStoreHelper {
                 ?: throw IllegalStateException("Não foi possível registrar mídia no MediaStore")
 
             try {
-                resolver.openOutputStream(itemUri)?.use { out ->
+                val sourceSize = sourceFile.length()
+                val copiedSize = resolver.openOutputStream(itemUri)?.use { out ->
                     FileInputStream(sourceFile).use { input ->
                         input.copyTo(out, bufferSize = 64 * 1024)
                     }
                 } ?: throw IllegalStateException("Não foi possível abrir stream do MediaStore")
+                check(copiedSize == sourceSize) { "A cópia da mídia para a galeria ficou incompleta" }
 
                 val doneValues = ContentValues().apply {
                     put(MediaStore.MediaColumns.IS_PENDING, 0)
                 }
-                resolver.update(itemUri, doneValues, null, null)
+                check(resolver.update(itemUri, doneValues, null, null) > 0) {
+                    "Não foi possível finalizar a publicação da mídia na galeria"
+                }
 
                 return SavedMediaResult(
                     mediaUri = itemUri.toString(),
                     displayPath = "$relativeDir/$safeName",
                     fileName = safeName,
-                    sizeBytes = sourceFile.length(),
+                    sizeBytes = copiedSize,
                     mimeType = effectiveMime,
                     mediaType = mediaType,
                     width = detectedW,
