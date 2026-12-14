@@ -277,7 +277,7 @@ class Rc1DiagnosticAuditTest {
                     if (path.startsWith("/reel/C9MetaId1/")) {
                         return MockResponse().setResponseCode(200).setBody(htmlWithIosMeta)
                     }
-                    if (path.startsWith("/api/v1/media/345678901234567890/info/")) {
+                    if (path.startsWith("/api/v1/media/${InstagramParsers.shortcodeToMediaId("C9MetaId1")}/info/")) {
                         apiRequests.add(request)
                         return MockResponse().setResponseCode(200).setBody(
                             """

@@ -5,6 +5,7 @@ Todas as mudanças notáveis do projeto são registradas neste arquivo.
 ## [Não lançado]
 
 ### Corrigido
+- Consulta autenticada do Instagram prioriza o identificador calculado a partir do link do post, evitando usar um ID de outra mídia encontrado na página.
 - Vídeos do X/Twitter com cabeçalho `iso5`, que a Galeria e o WhatsApp não reproduziam, são reempacotados sem recodificação (biblioteca `mp4parser`, sem depender do leitor de vídeo do Android). Se o reempacotamento falhar, o download aparece como falho em vez de salvar um arquivo que não toca.
 - A publicação na Galeria só desiste depois de 30 s **sem progresso** (antes eram 30 s no total, o que podia descartar vídeos grandes em aparelhos lentos) e informa a etapa em que o Android deixou de responder. Uma publicação travada não bloqueia mais as seguintes.
 - Mensagens e ações no card da tela inicial ficam acima da barra de opções.

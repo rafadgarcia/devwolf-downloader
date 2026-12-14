@@ -95,6 +95,43 @@ class PinterestApiAndInstagramStoriesTest {
     // ---- Instagram ----------------------------------------------------------------------------
 
     @Test
+    fun authenticatedPhotoUsesIdFromRequestedShortcodeInsteadOfUnrelatedPageId() {
+        val shortcode = "Dg2jcsluxzs"
+        val expectedId = InstagramParsers.shortcodeToMediaId(shortcode)!!
+        val server = MockWebServer()
+        server.start()
+        try {
+            val base = server.url("/").toString().trimEnd('/')
+            val paths = mutableListOf<String>()
+            server.dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    val path = request.path.orEmpty()
+                    paths.add(path)
+                    return when {
+                        path.startsWith("/p/$shortcode/") && !path.contains("embed") ->
+                            MockResponse().setBody("""<html><script>{"pk":"345678901234567890"}</script></html>""")
+                        path == "/api/v1/media/$expectedId/info/" -> MockResponse().setBody(
+                            """{"items":[{"code":"$shortcode","media_type":1,"image_versions2":{"candidates":[{"url":"$base/photo.jpg","width":1080,"height":1080}]}}]}""",
+                        )
+                        else -> MockResponse().setBody("{}")
+                    }
+                }
+            }
+            val resolver = InstagramNativeResolver(SafeHttpClient(allowLoopbackForTesting = true), base)
+            val result = resolver.resolve(ResolutionRequest(
+                url = "https://www.instagram.com/p/$shortcode/",
+                platform = "instagram",
+                cookieHeader = "sessionid=valid; csrftoken=csrf_xyz",
+            ))
+            assertEquals(MediaItemType.IMAGE, result.items.single().type)
+            assertEquals("$base/photo.jpg", result.items.single().url)
+            assertTrue(paths.contains("/api/v1/media/$expectedId/info/"))
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test
     fun shortcodeToMediaIdUsesInstagramBase64Alphabet() {
         assertEquals("0", InstagramParsers.shortcodeToMediaId("A"))
         assertEquals("1", InstagramParsers.shortcodeToMediaId("B"))

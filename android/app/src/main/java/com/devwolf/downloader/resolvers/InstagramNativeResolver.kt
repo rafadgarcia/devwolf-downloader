@@ -198,8 +198,8 @@ class InstagramNativeResolver(
             val csrf = SecureVault.extractCookieValue(request.cookieHeader, "csrftoken") ?: lastPageContext.csrfToken
             // With a session, the media id can be derived from the shortcode, so photos and
             // carousels resolve even when the page HTML carries no media data.
-            val mediaId = lastPageContext.mediaId?.takeIf { it.isNotBlank() }
-                ?: if (hasSession) InstagramParsers.shortcodeToMediaId(shortcode) else null
+            val mediaId = (if (hasSession) InstagramParsers.shortcodeToMediaId(shortcode) else null)
+                ?: lastPageContext.mediaId?.takeIf { it.isNotBlank() }
             val canAttemptApi = hasSession || !csrf.isNullOrBlank() || !mediaId.isNullOrBlank()
             if (!canAttemptApi) return null
 
