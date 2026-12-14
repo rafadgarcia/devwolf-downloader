@@ -1,8 +1,8 @@
 {
   "frontend/package.json": {
-    "mtime": 1797278884.1297638,
-    "seen": 1797280739.733886,
-    "ast_hash": "df4b962de37d3ece8900c8e22d405524",
+    "mtime": 1797281578.2379885,
+    "seen": 1797281607.0505724,
+    "ast_hash": "406b50a700909b8a70dc80cd6acf09db",
     "semantic_hash": ""
   },
   "frontend/postcss.config.js": {
@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
-    "mtime": 1797278884.1297638,
-    "seen": 1797280739.7338898,
-    "ast_hash": "c2f021ea7068d14897f953ca4c72fd78",
+    "mtime": 1797281519.807803,
+    "seen": 1797281607.050577,
+    "ast_hash": "3d2bdb2ec00a258ed083d48ed3c4113f",
     "semantic_hash": ""
   },
   "frontend/src/__tests__/dedupe.test.ts": {
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/SettingsView.tsx": {
-    "mtime": 1797280397.9185193,
-    "seen": 1797280739.7339158,
-    "ast_hash": "78b6af3b5bb4625489bdd089f4a6043f",
+    "mtime": 1797281533.7409823,
+    "seen": 1797281607.0506117,
+    "ast_hash": "b9ffb16e2d2925f06ee4fc7961747aa3",
     "semantic_hash": ""
   },
   "frontend/src/hooks/useClipboardAutoDetect.ts": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "frontend/src/types/api.ts": {
-    "mtime": 1797278884.1297638,
-    "seen": 1797280739.7339292,
-    "ast_hash": "3aa7960f8adc3cd39952c7e9c8110083",
+    "mtime": 1797281519.5872326,
+    "seen": 1797281607.0506291,
+    "ast_hash": "7776ae66e607d2b748daceeed3ca4246",
     "semantic_hash": ""
   },
   "frontend/src/utils/dedupe.ts": {
@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "android/app/build.gradle": {
-    "mtime": 1797278884.1140144,
-    "seen": 1797280739.7338042,
-    "ast_hash": "1e1bd074c5698901b23a8700bc330988",
+    "mtime": 1797281533.7806852,
+    "seen": 1797281607.050472,
+    "ast_hash": "1f06a209a63ac6214cd453b85fe22fc2",
     "semantic_hash": ""
   },
   "android/app/capacitor.build.gradle": {
@@ -240,15 +240,15 @@
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/DevwolfDownloadService.kt": {
-    "mtime": 1797278884.1140144,
-    "seen": 1797280739.7338123,
-    "ast_hash": "5e8c960cc97f51e84aa8b54c0859148c",
+    "mtime": 1797281473.6752522,
+    "seen": 1797281607.0504832,
+    "ast_hash": "218aebddeb0674d0f62508aa4d70a8c0",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/DevwolfNativePlugin.kt": {
-    "mtime": 1797278884.1140144,
-    "seen": 1797280739.7338135,
-    "ast_hash": "9ab7ce1d14458d1a18b8159bd92e50a3",
+    "mtime": 1797281473.7118878,
+    "seen": 1797281607.050485,
+    "ast_hash": "20d5cc0b9791a1b4122aa9f9c7c85580",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/LocalEngineManager.kt": {
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/MediaStoreHelper.kt": {
-    "mtime": 1797278884.12191,
-    "seen": 1797280739.7338235,
-    "ast_hash": "995cbc2b136120ea6985fd94477e84be",
+    "mtime": 1797281504.643507,
+    "seen": 1797281607.050496,
+    "ast_hash": "187b64a6c0c8faafb4cbf5f0a0d60591",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/NotificationActionReceiver.kt": {
@@ -372,21 +372,21 @@
     "semantic_hash": ""
   },
   "frontend/src/services/nativeBridge.ts": {
-    "mtime": 1797278884.1297638,
-    "seen": 1797280739.7339258,
-    "ast_hash": "edbdc3cce0b8c6c2a5ec31d728031484",
+    "mtime": 1797281519.7683766,
+    "seen": 1797281607.0506253,
+    "ast_hash": "72cbfdd84892040dac1198d3cd35f70c",
     "semantic_hash": ""
   },
   "frontend/src/services/settingsStorage.ts": {
-    "mtime": 1796048154.2763593,
-    "seen": 1797280739.733927,
-    "ast_hash": "3e73812a7375f51af2ae9acd34642960",
+    "mtime": 1797281519.6672537,
+    "seen": 1797281607.0506265,
+    "ast_hash": "6633d8fefe7768325483d89621f0315d",
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1797280697.2812626,
-    "seen": 1797280739.7339447,
-    "ast_hash": "aab08d3a9052c0f0ef4dae22be9fd6aa",
+    "mtime": 1797281578.3443449,
+    "seen": 1797281607.0506527,
+    "ast_hash": "d844eb96277b50e1216f0d850cece8f1",
     "semantic_hash": ""
   },
   "android/app/src/main/res/drawable-land-hdpi/splash.png": {
@@ -906,9 +906,9 @@
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/NativePreferences.kt": {
-    "mtime": 1797278884.12191,
-    "seen": 1797280739.7338247,
-    "ast_hash": "e17b1c11c9f6639108926ad1523c5663",
+    "mtime": 1797281473.5961359,
+    "seen": 1797281607.0504975,
+    "ast_hash": "6cc63090af9fde982fd778e465387376",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/TwitterVideoRemuxer.java": {

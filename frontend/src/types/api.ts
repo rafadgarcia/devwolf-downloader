@@ -268,6 +268,10 @@ export interface UserSettings {
   clipboard_bubble_enabled: boolean;
   /** Atualizações do app: considerar releases de teste (pre-release / rc). */
   include_prerelease_updates: boolean;
+  /** Quantidade máxima de downloads simultâneos (1..3, padrão 2). */
+  max_concurrent_downloads?: number;
+  /** Nome da pasta na Galeria onde as mídias são salvas (padrão: "Devwolf Downloader"). */
+  gallery_album_name?: string;
 }
 
 export interface PendingSharePayload {

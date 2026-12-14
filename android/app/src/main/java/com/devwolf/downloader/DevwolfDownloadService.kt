@@ -83,8 +83,11 @@ class DevwolfDownloadService : Service() {
             return true
         }
 
-        /** Maximum number of jobs executing simultaneously; extra jobs wait as `queued`. */
+        /** Default number of jobs executing simultaneously; extra jobs wait as `queued`. */
         const val MAX_CONCURRENT_DOWNLOADS = 2
+
+        /** Upper bound for user-configured concurrent downloads. */
+        const val MAX_CONCURRENT_DOWNLOADS_CAP = 3
 
         /** Minimum interval between progress snapshots emitted from yt-dlp output lines. */
         const val PROGRESS_EMIT_INTERVAL_MS = 250L
@@ -93,7 +96,19 @@ class DevwolfDownloadService : Service() {
         internal const val YTDLP_MAX_FILESIZE_LABEL = "500 MB"
         internal val YTDLP_MAX_FILESIZE_REGEX = Regex("""larger than max-filesize""", RegexOption.IGNORE_CASE)
 
-        private val downloadSlots = Semaphore(MAX_CONCURRENT_DOWNLOADS)
+        @Volatile
+        private var configuredConcurrency: Int = MAX_CONCURRENT_DOWNLOADS
+
+        @Volatile
+        private var downloadSlots = Semaphore(MAX_CONCURRENT_DOWNLOADS)
+
+        fun updateMaxConcurrentDownloads(limit: Int) {
+            val clamped = NativePreferences.clampConcurrency(limit)
+            if (clamped != configuredConcurrency) {
+                configuredConcurrency = clamped
+                downloadSlots = Semaphore(clamped)
+            }
+        }
         private val cancelledJobIds = ConcurrentHashMap.newKeySet<String>()
         private val pendingOrRunningJobIds = ConcurrentHashMap.newKeySet<String>()
         private val listeners = CopyOnWriteArraySet<(JSONObject) -> Unit>()
@@ -413,12 +428,14 @@ class DevwolfDownloadService : Service() {
                 }
                 // Count queued jobs as active so the service is not stopped while they wait for a slot.
                 LocalEngineManager.incrementActiveDownloads()
-                if (downloadSlots.availablePermits == 0) {
+                updateMaxConcurrentDownloads(NativePreferences.maxConcurrentDownloads(applicationContext))
+                val slots = downloadSlots
+                if (slots.availablePermits == 0) {
                     publishQueuedSnapshot(jobReq)
                 }
                 serviceScope.launch {
                     try {
-                        downloadSlots.withPermit {
+                        slots.withPermit {
                             runDownloadJob(jobReq)
                         }
                     } finally {

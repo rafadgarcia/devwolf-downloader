@@ -13,6 +13,8 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
   notifications_enabled: true,
   clipboard_bubble_enabled: false,
   include_prerelease_updates: true,
+  max_concurrent_downloads: 2,
+  gallery_album_name: 'Devwolf Downloader',
 };
 
 export function loadLocalSettings(): UserSettings {
@@ -50,6 +52,16 @@ export function loadLocalSettings(): UserSettings {
         typeof parsed.include_prerelease_updates === 'boolean'
           ? parsed.include_prerelease_updates
           : DEFAULT_USER_SETTINGS.include_prerelease_updates,
+      max_concurrent_downloads:
+        typeof parsed.max_concurrent_downloads === 'number' &&
+        parsed.max_concurrent_downloads >= 1 &&
+        parsed.max_concurrent_downloads <= 3
+          ? Math.round(parsed.max_concurrent_downloads)
+          : DEFAULT_USER_SETTINGS.max_concurrent_downloads,
+      gallery_album_name:
+        typeof parsed.gallery_album_name === 'string' && parsed.gallery_album_name.trim().length > 0
+          ? parsed.gallery_album_name.trim().slice(0, 48)
+          : DEFAULT_USER_SETTINGS.gallery_album_name,
     };
   } catch {
     return { ...DEFAULT_USER_SETTINGS };

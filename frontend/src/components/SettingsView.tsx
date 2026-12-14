@@ -478,6 +478,68 @@ export function SettingsView({
         <div className="flex items-center justify-between gap-4 p-4">
           <div>
             <label
+              htmlFor="setting-concurrency"
+              className="text-sm font-semibold text-[#1E1940] dark:text-[#F5F3FF]"
+            >
+              Downloads simultâneos
+            </label>
+            <p className="text-xs text-[#5B5482] dark:text-[#A5A1C8]">
+              Quantos arquivos podem baixar ao mesmo tempo antes de entrar na fila
+            </p>
+          </div>
+          <select
+            id="setting-concurrency"
+            aria-label="Downloads simultâneos"
+            value={settings.max_concurrent_downloads ?? 2}
+            disabled={savingKey === 'max_concurrent_downloads'}
+            onChange={(e) =>
+              void patch('max_concurrent_downloads', {
+                max_concurrent_downloads: Number(e.target.value),
+              })
+            }
+            className="rounded-xl border border-[#DDD6FE] bg-white px-3 py-1.5 text-xs font-semibold text-[#1E1940] dark:border-[#3A316B] dark:bg-[#171333] dark:text-[#F5F3FF]"
+          >
+            <option value={1}>1 (econômico)</option>
+            <option value={2}>2 (padrão)</option>
+            <option value={3}>3 (rápido)</option>
+          </select>
+        </div>
+
+        <div className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <label
+              htmlFor="setting-album-name"
+              className="text-sm font-semibold text-[#1E1940] dark:text-[#F5F3FF]"
+            >
+              Pasta na galeria
+            </label>
+            <p className="text-xs text-[#5B5482] dark:text-[#A5A1C8]">
+              Subpasta usada em Pictures, Movies e Music
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              id="setting-album-name"
+              type="text"
+              maxLength={48}
+              aria-label="Pasta na galeria"
+              defaultValue={settings.gallery_album_name ?? 'Devwolf Downloader'}
+              key={settings.gallery_album_name ?? 'Devwolf Downloader'}
+              placeholder="Devwolf Downloader"
+              onBlur={(e) => {
+                const next = e.target.value.trim() || 'Devwolf Downloader';
+                if (next !== (settings.gallery_album_name ?? 'Devwolf Downloader')) {
+                  void patch('gallery_album_name', { gallery_album_name: next });
+                }
+              }}
+              className="w-44 rounded-xl border border-[#DDD6FE] bg-white px-3 py-1.5 text-xs font-medium text-[#1E1940] dark:border-[#3A316B] dark:bg-[#171333] dark:text-[#F5F3FF]"
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-4 p-4">
+          <div>
+            <label
               htmlFor="setting-theme"
               className="text-sm font-semibold text-[#1E1940] dark:text-[#F5F3FF]"
             >

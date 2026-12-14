@@ -218,8 +218,15 @@ export function App() {
     void nativeBridge.setNativePreferences({
       autoUpdateEngines: settings.auto_update_engines,
       notificationsEnabled: settings.notifications_enabled,
+      maxConcurrentDownloads: settings.max_concurrent_downloads ?? 2,
+      albumName: settings.gallery_album_name ?? 'Devwolf Downloader',
     });
-  }, [settings.auto_update_engines, settings.notifications_enabled]);
+  }, [
+    settings.auto_update_engines,
+    settings.notifications_enabled,
+    settings.max_concurrent_downloads,
+    settings.gallery_album_name,
+  ]);
 
   const startJob = useCallback(
     async (

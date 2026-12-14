@@ -2,7 +2,11 @@
 
 Todas as mudanças notáveis do projeto são registradas neste arquivo.
 
-## [Não lançado]
+## [3.0.0] - 2026-12-14
+
+### Adicionado
+- **Downloads simultâneos** configuráveis em **Configurações** (`1`, `2` ou `3`, padrão `2`), aplicados dinamicamente pelo `DevwolfDownloadService`.
+- **Pasta na galeria** configurável em **Configurações** (padrão `Devwolf Downloader`), sanitizada em `NativePreferences` e usada pelo `MediaStoreHelper` em `Pictures/`, `Movies/` e `Music/`.
 
 ### Corrigido
 - Resolução de posts de foto do Instagram nas três estratégias do DNR (`InstagramNativeResolver.kt` e `InstagramParsers.kt`), corrigindo leitura de JSON-LD/Relay, `X-IG-App-ID`, carrosséis `xdt_shortcode_media` e fallback `og:image`/DOM protegido contra vídeo e avatares.

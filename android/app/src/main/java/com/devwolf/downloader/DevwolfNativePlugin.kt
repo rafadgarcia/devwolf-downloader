@@ -713,15 +713,26 @@ class DevwolfNativePlugin : Plugin() {
         }
     }
 
-    /** Stores the Settings toggles that native code applies on its own (engine auto-update, done notice). */
+    /** Stores the Settings toggles that native code applies on its own (engine auto-update, done notice, concurrency, album). */
     @PluginMethod
     fun setNativePreferences(call: PluginCall) {
+        val appContext = context.applicationContext
+        val maxConcurrent = call.getInt("maxConcurrentDownloads")
+        val albumName = call.getString("albumName")
         NativePreferences.save(
-            context.applicationContext,
+            appContext,
             autoUpdateEngines = call.getBoolean("autoUpdateEngines", true) ?: true,
             notificationsEnabled = call.getBoolean("notificationsEnabled", true) ?: true,
+            maxConcurrentDownloads = maxConcurrent,
+            albumName = albumName,
         )
-        call.resolve(JSObject().put("saved", true))
+        DevwolfDownloadService.updateMaxConcurrentDownloads(NativePreferences.maxConcurrentDownloads(appContext))
+        call.resolve(
+            JSObject()
+                .put("saved", true)
+                .put("maxConcurrentDownloads", NativePreferences.maxConcurrentDownloads(appContext))
+                .put("albumName", NativePreferences.albumName(appContext)),
+        )
     }
 
     /** Matches the Android status/navigation bars to the UI theme ("dark" or "light"). */

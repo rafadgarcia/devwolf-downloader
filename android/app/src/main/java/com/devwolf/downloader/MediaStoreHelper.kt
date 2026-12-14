@@ -93,7 +93,7 @@ object MediaStoreHelper {
 
     // Two spare threads so a publication stuck inside Android does not block every later download.
     private val galleryExecutor = ThreadPoolExecutor(
-        0, DevwolfDownloadService.MAX_CONCURRENT_DOWNLOADS + 2, 30L, TimeUnit.SECONDS, SynchronousQueue(),
+        0, DevwolfDownloadService.MAX_CONCURRENT_DOWNLOADS_CAP + 2, 30L, TimeUnit.SECONDS, SynchronousQueue(),
     )
 
     /** Publication fails only after this long without any progress (not total duration). */
@@ -341,11 +341,12 @@ object MediaStoreHelper {
             probeDimensions(sourceFile, mediaType)
         }
 
+        val albumName = NativePreferences.albumName(context)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val (collection, relativeDir) = when (mediaType) {
-                "image" -> MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) to "${Environment.DIRECTORY_PICTURES}/$ALBUM_NAME"
-                "audio" -> MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) to "${Environment.DIRECTORY_MUSIC}/$ALBUM_NAME"
-                else -> MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) to "${Environment.DIRECTORY_MOVIES}/$ALBUM_NAME"
+                "image" -> MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) to "${Environment.DIRECTORY_PICTURES}/$albumName"
+                "audio" -> MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) to "${Environment.DIRECTORY_MUSIC}/$albumName"
+                else -> MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) to "${Environment.DIRECTORY_MOVIES}/$albumName"
             }
 
             val values = ContentValues().apply {
@@ -417,7 +418,7 @@ object MediaStoreHelper {
                 else -> Environment.DIRECTORY_MOVIES
             }
             @Suppress("DEPRECATION")
-            val targetDir = File(Environment.getExternalStoragePublicDirectory(baseType), ALBUM_NAME)
+            val targetDir = File(Environment.getExternalStoragePublicDirectory(baseType), albumName)
             targetDir.mkdirs()
             val destFile = File(targetDir, safeName)
             sourceFile.copyTo(destFile, overwrite = true)
@@ -425,7 +426,7 @@ object MediaStoreHelper {
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", destFile)
             return SavedMediaResult(
                 mediaUri = uri.toString(),
-                displayPath = "$baseType/$ALBUM_NAME/$safeName",
+                displayPath = "$baseType/$albumName/$safeName",
                 fileName = safeName,
                 sizeBytes = destFile.length(),
                 mimeType = effectiveMime,

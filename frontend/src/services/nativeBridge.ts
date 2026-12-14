@@ -159,6 +159,8 @@ export interface AppUpdateProgressEvent {
 export interface NativePreferences {
   autoUpdateEngines: boolean;
   notificationsEnabled: boolean;
+  maxConcurrentDownloads?: number;
+  albumName?: string;
 }
 
 export interface DevwolfNativePlugin {
