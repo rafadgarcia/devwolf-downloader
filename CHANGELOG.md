@@ -5,6 +5,9 @@ Todas as mudanças notáveis do projeto são registradas neste arquivo.
 ## [Não lançado]
 
 ### Corrigido
+- Resolução de posts de foto do Instagram nas três estratégias do DNR (`InstagramNativeResolver.kt` e `InstagramParsers.kt`), corrigindo leitura de JSON-LD/Relay, `X-IG-App-ID`, carrosséis `xdt_shortcode_media` e fallback `og:image`/DOM protegido contra vídeo e avatares.
+- Verificação de assinatura do atualizador (`AppUpdateManager.kt`) passa a recusar APKs sem assinatura validável (`fail-closed`) tanto após o download quanto antes da instalação; a busca por releases estáveis consulta `/releases/latest` (com fallback para a listagem em 404).
+- Serviço da bolha flutuante (`ClipboardBubbleService.kt`) usa `START_NOT_STICKY` e trata falhas de `startForeground` no Android 12+ encerrando o serviço sem fechar o app.
 - Diagnóstico do Instagram informa apenas formato e presença de campos conhecidos quando a resposta não contém mídia reconhecida, sem registrar valores da resposta.
 - Consulta autenticada do Instagram prioriza o identificador calculado a partir do link do post, evitando usar um ID de outra mídia encontrado na página.
 - Vídeos do X/Twitter com cabeçalho `iso5`, que a Galeria e o WhatsApp não reproduziam, são reempacotados sem recodificação (biblioteca `mp4parser`, sem depender do leitor de vídeo do Android). Se o reempacotamento falhar, o download aparece como falho em vez de salvar um arquivo que não toca.
@@ -16,6 +19,8 @@ Todas as mudanças notáveis do projeto são registradas neste arquivo.
 - O User-Agent da API do Reddit estava fixo na rc.11; agora usa a versão real do app.
 
 ### Alterado
+- Diagnóstico em **Configurações** ganha o botão **Compartilhar diagnóstico** ao lado de **Copiar log sanitizado** (com fallback para cópia quando o compartilhamento de texto não estiver disponível).
+- Regras do R8 (`proguard-rules.pro`) restringem a preservação ao `kotlin.Metadata`, permitindo remoção de classes não utilizadas da stdlib Kotlin.
 - Configurações reúne a atualização do APK e os controles do yt-dlp. A tela inicial perde o rodapé de atalhos, e o menu de três pontos continua dando acesso a Configurações e à ajuda.
 - Cards sem título mostram um nome legível (ex.: "Story de @alice", "Post do Instagram") em vez da URL.
 - No histórico, downloads em andamento mostram a porcentagem.

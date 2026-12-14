@@ -35,9 +35,8 @@
 -dontwarn org.apache.commons.**
 -dontwarn org.tukaani.xz.**
 
-# Keep Kotlin reflection/metadata & Chromium/WebView bridge hooks
+# Keep Kotlin metadata & Chromium/WebView bridge hooks
 -keep class kotlin.Metadata { *; }
--keep class kotlin.** { *; }
 -keep class org.chromium.** { *; }
 -dontwarn org.chromium.**
 

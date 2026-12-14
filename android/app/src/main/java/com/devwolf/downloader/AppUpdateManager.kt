@@ -9,6 +9,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.devwolf.downloader.resolvers.ErrorClassifier
+import com.devwolf.downloader.resolvers.HttpTextResponse
 import com.devwolf.downloader.resolvers.ResolverException
 import com.devwolf.downloader.resolvers.SafeHttpClient
 import org.json.JSONArray
@@ -32,7 +33,8 @@ object AppUpdateManager {
 
     const val REPO_OWNER = "rafadgarcia"
     const val REPO_NAME = "devwolf-downloader"
-    private const val RELEASES_API = "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/releases?per_page=30"
+    internal const val RELEASES_API = "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/releases?per_page=30"
+    internal const val LATEST_RELEASE_API = "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/releases/latest"
     private const val PREFS = "devwolf_app_update"
     private const val KEY_LATEST = "latest_release"
     private const val KEY_DOWNLOADED = "downloaded_apk"
@@ -252,28 +254,52 @@ object AppUpdateManager {
         }
     }
 
-    /** Queries GitHub Releases and stores the newest applicable release. */
-    fun checkForUpdate(context: Context, includePreReleases: Boolean): JSONObject {
-        val response = SafeHttpClient.shared.getText(
-            url = RELEASES_API,
-            headers = mapOf(
-                "Accept" to "application/vnd.github+json",
-                "X-GitHub-Api-Version" to "2022-11-28",
-                "User-Agent" to "DevwolfDownloader-Updater",
-            ),
-            maxBodyBytes = 4L * 1024L * 1024L,
-        )
-        when (response.statusCode) {
-            in 200..299 -> Unit
+    internal fun fetchReleasesForCheck(
+        includePreReleases: Boolean,
+        fetch: (String) -> HttpTextResponse,
+    ): JSONArray {
+        if (!includePreReleases) {
+            val latestResponse = fetch(LATEST_RELEASE_API)
+            if (latestResponse.statusCode in 200..299) {
+                return JSONArray().put(JSONObject(latestResponse.body))
+            }
+            if (latestResponse.statusCode != 404) {
+                throwForGitHubStatus(latestResponse.statusCode)
+            }
+        }
+        val listResponse = fetch(RELEASES_API)
+        if (listResponse.statusCode !in 200..299) {
+            throwForGitHubStatus(listResponse.statusCode)
+        }
+        return JSONArray(listResponse.body)
+    }
+
+    private fun throwForGitHubStatus(statusCode: Int): Nothing {
+        when (statusCode) {
             404 -> throw IllegalStateException(
                 "Repositório de releases não encontrado ou privado ($REPO_OWNER/$REPO_NAME).",
             )
             403, 429 -> throw IllegalStateException(
                 "Limite de consultas ao GitHub atingido. Tente novamente em alguns minutos.",
             )
-            else -> throw IllegalStateException("GitHub respondeu HTTP ${response.statusCode} ao consultar releases.")
+            else -> throw IllegalStateException("GitHub respondeu HTTP $statusCode ao consultar releases.")
         }
-        val release = pickLatestRelease(JSONArray(response.body), includePreReleases)
+    }
+
+    /** Queries GitHub Releases and stores the newest applicable release. */
+    fun checkForUpdate(context: Context, includePreReleases: Boolean): JSONObject {
+        val releases = fetchReleasesForCheck(includePreReleases) { url ->
+            SafeHttpClient.shared.getText(
+                url = url,
+                headers = mapOf(
+                    "Accept" to "application/vnd.github+json",
+                    "X-GitHub-Api-Version" to "2022-11-28",
+                    "User-Agent" to "DevwolfDownloader-Updater",
+                ),
+                maxBodyBytes = 4L * 1024L * 1024L,
+            )
+        }
+        val release = pickLatestRelease(releases, includePreReleases)
         val abis = Build.SUPPORTED_ABIS?.toList().orEmpty()
         val asset = release?.let { pickAssetForAbis(it.assets, abis) }
         val editor = prefs(context).edit().putLong(KEY_LAST_CHECK_AT, System.currentTimeMillis())
@@ -376,9 +402,7 @@ object AppUpdateManager {
                 throw IllegalStateException("O APK baixado não confere com o hash SHA-256 publicado no release.")
             }
             val verification = verifyApk(context, partFile)
-            if (!verification.optBoolean("packageMatches")) {
-                throw IllegalStateException("O APK baixado não pertence ao Devwolf Downloader.")
-            }
+            requireVerifiedApk(verification, forInstall = false)
             // Keep only this version on disk.
             updatesDir(context).listFiles()?.filter { it != dir }?.forEach { it.deleteRecursively() }
             if (finalFile.exists()) finalFile.delete()
@@ -443,19 +467,26 @@ object AppUpdateManager {
             throw IllegalStateException("O APK baixado não foi encontrado. Baixe novamente.")
         }
         val verification = verifyApk(context, file)
-        if (!verification.optBoolean("packageMatches")) {
-            throw IllegalStateException("O APK baixado não pertence ao Devwolf Downloader.")
-        }
-        if (verification.optBoolean("signatureKnown") && !verification.optBoolean("signatureMatches")) {
-            throw IllegalStateException(
-                "O APK foi assinado com outra chave e o Android vai recusar a atualização. " +
-                    "Seria preciso desinstalar o app atual (perdendo fila e sessões) e instalar manualmente.",
-            )
-        }
+        requireVerifiedApk(verification, forInstall = true)
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         return Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, "application/vnd.android.package-archive")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }
+
+    internal fun requireVerifiedApk(verification: JSONObject, forInstall: Boolean) {
+        if (!verification.optBoolean("packageMatches")) {
+            throw IllegalStateException("O APK baixado não pertence ao Devwolf Downloader.")
+        }
+        if (!verification.optBoolean("signatureMatches")) {
+            val message = if (forInstall && verification.optBoolean("signatureKnown")) {
+                "O APK foi assinado com outra chave e o Android vai recusar a atualização. " +
+                    "Seria preciso desinstalar o app atual (perdendo fila e sessões) e instalar manualmente."
+            } else {
+                "A assinatura do APK baixado não pôde ser validada ou difere do app instalado."
+            }
+            throw IllegalStateException(message)
         }
     }
 

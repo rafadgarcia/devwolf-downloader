@@ -8,11 +8,19 @@ const bridge = vi.hoisted(() => ({
   importWhatsAppStatus: vi.fn(),
   openMedia: vi.fn(),
   pickWhatsAppStatusesFolder: vi.fn(),
+  getPlatformSessions: vi.fn(),
+  getClipboardBubbleStatus: vi.fn(),
+  getDiagnosticsReport: vi.fn(),
+  getLocalEngineStatus: vi.fn(),
+  getAppUpdateState: vi.fn(),
+  onAppUpdateProgress: vi.fn(),
+  shareMedia: vi.fn(),
 }));
 
 vi.mock('../services/nativeBridge', () => ({ nativeBridge: bridge }));
 
 import { canRetry } from '../components/HistoryView';
+import { SettingsView } from '../components/SettingsView';
 import { WhatsAppStatusesView } from '../components/WhatsAppStatusesView';
 
 describe('canRetry (Baixados)', () => {
@@ -79,5 +87,102 @@ describe('WhatsApp Status', () => {
     await act(async () => download.click());
     expect(bridge.importWhatsAppStatus).toHaveBeenCalledWith(item.uri, item.mimeType);
     expect(container.textContent).toContain('Salvo na Galeria');
+  });
+});
+
+describe('SettingsView Diagnóstico', () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  const baseSettings = {
+    auto_download: false,
+    default_quality: 'best' as const,
+    notifications_enabled: true,
+    data_saver: false,
+    theme: 'dark' as const,
+    clipboard_bubble_enabled: false,
+    auto_update_engines: true,
+    update_channel: 'stable' as const,
+    include_prerelease_updates: true,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    bridge.getPlatformSessions.mockResolvedValue({ sessions: [], vaultDegraded: false });
+    bridge.getClipboardBubbleStatus.mockResolvedValue({ enabled: false, permissionGranted: false });
+    bridge.getDiagnosticsReport.mockResolvedValue(null);
+    bridge.getLocalEngineStatus.mockResolvedValue(null);
+    bridge.getAppUpdateState.mockResolvedValue(null);
+    bridge.onAppUpdateProgress.mockResolvedValue(() => undefined);
+    bridge.shareMedia.mockResolvedValue(true);
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+  });
+
+  async function openDiagnostics() {
+    await act(async () => {
+      root.render(
+        <SettingsView
+          settings={baseSettings}
+          isNativeAndroid={false}
+          latestJob={null}
+          onUpdateSettings={vi.fn()}
+        />,
+      );
+    });
+    const toggle = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Diagnóstico e Performance'),
+    );
+    expect(toggle).toBeTruthy();
+    await act(async () => {
+      toggle!.click();
+    });
+  }
+
+  it('compartilha diagnóstico via navigator.share quando suportado e usa fallback para clipboard', async () => {
+    const shareSpy = vi.fn().mockResolvedValue(undefined);
+    const writeTextSpy = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'share', { configurable: true, value: shareSpy });
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: writeTextSpy },
+    });
+
+    await openDiagnostics();
+    const shareBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Compartilhar diagnóstico'),
+    );
+    expect(shareBtn).toBeTruthy();
+
+    await act(async () => {
+      shareBtn!.click();
+    });
+    expect(shareSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Diagnóstico Devwolf Downloader',
+        text: expect.stringContaining('"app": "Devwolf Downloader"'),
+      }),
+    );
+
+    // Sem navigator.share e com shareMedia retornando false, faz fallback para cópia
+    Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+    bridge.shareMedia.mockResolvedValue(false);
+    await act(async () => {
+      shareBtn!.click();
+    });
+    expect(bridge.shareMedia).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Diagnóstico Devwolf Downloader',
+        text: expect.stringContaining('"app": "Devwolf Downloader"'),
+      }),
+    );
+    expect(writeTextSpy).toHaveBeenCalled();
+    expect(container.textContent).toContain('Log sanitizado copiado!');
   });
 });

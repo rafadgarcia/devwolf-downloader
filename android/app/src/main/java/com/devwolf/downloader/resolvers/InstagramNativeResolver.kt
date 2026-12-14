@@ -80,7 +80,10 @@ class InstagramNativeResolver(
             )
 
         val hasSession = !request.cookieHeader.isNullOrBlank()
+        val allowPhotoFallback = parsed.kind == InstagramUrlKind.POST &&
+            !request.format.equals("video", ignoreCase = true)
         var lastPageContext = InstagramPageContext()
+        var deferredWebPageOgHtml: String? = null
         var sawAuthWall = false
         var sawNetworkError = false
         var lastTechnicalReason: String? = null
@@ -173,7 +176,11 @@ class InstagramNativeResolver(
                     "Referer" to "$baseUrl/",
                 )
                 val resp = httpClient.getText(embedUrl, embedHeaders, cancellationCheck = request.cancellationCheck)
-                resp to InstagramParsers.parseEmbedCaptionedHtml(resp.body, shortcode)
+                resp to InstagramParsers.parseEmbedCaptionedHtml(
+                    html = resp.body,
+                    shortcode = shortcode,
+                    allowImageFallback = allowPhotoFallback,
+                )
             }
         }
 
@@ -186,10 +193,15 @@ class InstagramNativeResolver(
                 val pageUrl = rewriteBaseUrl(parsed.canonicalUrl)
                 val resp = httpClient.getText(pageUrl, baseHeaders, cancellationCheck = request.cancellationCheck)
                 lastPageContext = InstagramParsers.extractPageContext(resp.body)
+                if (hasSession && allowPhotoFallback && resp.statusCode in 200..299) {
+                    deferredWebPageOgHtml = resp.body
+                }
+                // With an active session, prefer full JSON/LD+JSON first so carousels and full-res
+                // media from AuthorizedWebApiStrategy aren't shadowed by a single og:image preview.
                 val parsedMedia = InstagramParsers.parseWebPageHtml(
                     html = resp.body,
                     shortcode = shortcode,
-                    allowOgImageFallback = parsed.kind != InstagramUrlKind.REEL,
+                    allowOgImageFallback = !hasSession && allowPhotoFallback,
                 )
                 resp to parsedMedia
             }
@@ -209,27 +221,86 @@ class InstagramNativeResolver(
                 isMainPage = false,
                 allowAuthWallPoison = false,
             ) {
-                val apiUrl = if (!mediaId.isNullOrBlank()) {
-                    "$baseUrl/api/v1/media/$mediaId/info/"
-                } else {
-                    val seg = when (parsed.kind) {
-                        InstagramUrlKind.REEL -> "reel"
-                        InstagramUrlKind.TV -> "tv"
-                        else -> "p"
-                    }
-                    "$baseUrl/$seg/$shortcode/?__a=1&__d=dis"
+                val seg = when (parsed.kind) {
+                    InstagramUrlKind.REEL -> "reel"
+                    InstagramUrlKind.TV -> "tv"
+                    else -> "p"
                 }
-
+                val webAUrl = "$baseUrl/$seg/$shortcode/?__a=1&__d=dis"
                 val apiHeaders = LinkedHashMap(baseHeaders).apply {
                     put("Accept", "application/json, text/plain, */*")
                     put("X-Requested-With", "XMLHttpRequest")
                     put("Referer", parsed.canonicalUrl)
+                    put("Origin", baseUrl.trimEnd('/'))
                     if (!csrf.isNullOrBlank()) put("X-CSRFToken", csrf)
                     put("X-IG-App-ID", lastPageContext.igAppId ?: INSTAGRAM_WEB_APP_ID)
+                    put("X-IG-WWW-Claim", "0")
+                    put("Sec-Fetch-Site", "same-origin")
+                    put("Sec-Fetch-Mode", "cors")
+                    put("Sec-Fetch-Dest", "empty")
                 }
 
-                val resp = httpClient.getText(apiUrl, apiHeaders, cancellationCheck = request.cancellationCheck)
-                resp to InstagramParsers.parseApiMediaJson(resp.body, shortcode)
+                if (mediaId.isNullOrBlank()) {
+                    val resp = httpClient.getText(webAUrl, apiHeaders, cancellationCheck = request.cancellationCheck)
+                    return@runStrategy resp to InstagramParsers.parseApiMediaJson(resp.body, shortcode)
+                }
+
+                var reqCount = 0
+                val primaryResp = httpClient.getText(
+                    "$baseUrl/api/v1/media/$mediaId/info/",
+                    apiHeaders,
+                    cancellationCheck = request.cancellationCheck,
+                )
+                reqCount += primaryResp.httpRequests
+                InstagramParsers.parseApiMediaJson(primaryResp.body, shortcode)?.let {
+                    return@runStrategy primaryResp.copy(httpRequests = reqCount) to it
+                }
+
+                val primaryErr = InstagramParsers.classifyFailure(
+                    primaryResp.statusCode,
+                    primaryResp.finalUrl,
+                    primaryResp.body,
+                    hasSession,
+                )
+                val isPrimaryTerminal = primaryErr == DevwolfErrorCode.RATE_LIMITED ||
+                    primaryErr == DevwolfErrorCode.CAPTCHA_REQUIRED ||
+                    primaryErr == DevwolfErrorCode.PRIVATE_MEDIA
+                if (isPrimaryTerminal) {
+                    return@runStrategy primaryResp.copy(httpRequests = reqCount) to null
+                }
+
+                if (baseUrl.trimEnd('/') == "https://www.instagram.com") {
+                    val mobileApiHeaders = LinkedHashMap(apiHeaders).apply {
+                        put("Sec-Fetch-Site", "same-site")
+                    }
+                    try {
+                        val iResp = httpClient.getText(
+                            "https://i.instagram.com/api/v1/media/$mediaId/info/",
+                            mobileApiHeaders,
+                            cancellationCheck = request.cancellationCheck,
+                        )
+                        reqCount += iResp.httpRequests
+                        InstagramParsers.parseApiMediaJson(iResp.body, shortcode)?.let {
+                            return@runStrategy iResp.copy(httpRequests = reqCount) to it
+                        }
+                    } catch (e: ResolverException) {
+                        if (e.errorCode == DevwolfErrorCode.CANCELLED) throw e
+                    } catch (_: IOException) {
+                    }
+                }
+
+                try {
+                    val aResp = httpClient.getText(webAUrl, apiHeaders, cancellationCheck = request.cancellationCheck)
+                    reqCount += aResp.httpRequests
+                    InstagramParsers.parseApiMediaJson(aResp.body, shortcode)?.let {
+                        return@runStrategy aResp.copy(httpRequests = reqCount) to it
+                    }
+                } catch (e: ResolverException) {
+                    if (e.errorCode == DevwolfErrorCode.CANCELLED) throw e
+                } catch (_: IOException) {
+                }
+
+                primaryResp.copy(httpRequests = reqCount) to null
             }
         }
 
@@ -238,6 +309,14 @@ class InstagramNativeResolver(
             tryWebPageJson()?.let { return it }
             tryAuthorizedWebApi()?.let { return it }
             tryEmbedCaptioned()?.let { return it }
+            val ogHtml = deferredWebPageOgHtml
+            if (ogHtml != null && allowPhotoFallback) {
+                val ogMedia = InstagramParsers.parseOpenGraphFromHtml(ogHtml, shortcode)
+                if (ogMedia != null && ogMedia.items.isNotEmpty()) {
+                    attempts.add(StrategyAttemptMetric("WebPageOpenGraphFallback", 0, 0, true))
+                    return buildResult(parsed, ogMedia, "WebPageJsonStrategy", buildMetrics())
+                }
+            }
         } else {
             // Anonymous execution: public embed first, then web page JSON, then API if page yielded tokens
             tryEmbedCaptioned()?.let { return it }

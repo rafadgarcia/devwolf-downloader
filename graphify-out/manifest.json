@@ -1,932 +1,968 @@
 {
   "frontend/package.json": {
-    "mtime": 1796042389.142636,
-    "seen": 1796046117.346127,
-    "ast_hash": "78f78be029d239cf315acbac3744689d",
+    "mtime": 1797278884.1297638,
+    "seen": 1797280739.733886,
+    "ast_hash": "df4b962de37d3ece8900c8e22d405524",
     "semantic_hash": ""
   },
   "frontend/postcss.config.js": {
-    "mtime": 1795455663.1783493,
-    "seen": 1796046117.346127,
-    "ast_hash": "33fad9c02cb0ec6d6030369ef6347d57",
+    "mtime": 1794945729.6665802,
+    "seen": 1797280739.7338872,
+    "ast_hash": "c735540bb63936a123bc867d950c9f69",
     "semantic_hash": ""
   },
   "frontend/public/sw.js": {
-    "mtime": 1795455663.180349,
-    "seen": 1796046117.346127,
-    "ast_hash": "1f5c1895fdf04e0796cb8a6d71f42402",
+    "mtime": 1794958036.4110131,
+    "seen": 1797280739.7338886,
+    "ast_hash": "aaa29a492e7ae5de3b3e475234c47bec",
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
-    "mtime": 1796045480.7658038,
-    "seen": 1796046117.346127,
-    "ast_hash": "6003be78c8bea4ce69aa0b1d345172f7",
+    "mtime": 1797278884.1297638,
+    "seen": 1797280739.7338898,
+    "ast_hash": "c2f021ea7068d14897f953ca4c72fd78",
     "semantic_hash": ""
   },
   "frontend/src/__tests__/dedupe.test.ts": {
-    "mtime": 1795455663.1808493,
-    "seen": 1796046117.346127,
-    "ast_hash": "531e11a4b7d1012a3181a4ada6e941e7",
+    "mtime": 1795012219.8557127,
+    "seen": 1797280739.7338922,
+    "ast_hash": "a08b742c5bad11ec4b716356ce78ff90",
     "semantic_hash": ""
   },
   "frontend/src/__tests__/url.test.ts": {
-    "mtime": 1795872457.6883626,
-    "seen": 1796046117.346127,
-    "ast_hash": "22398f37fbeebacd04442d64203762ca",
-    "semantic_hash": ""
-  },
-  "frontend/src/components/EnginesView.tsx": {
-    "mtime": 1796046040.6255453,
-    "seen": 1796046117.346127,
-    "ast_hash": "ad208c89e367ca2b211a1a6b52188efc",
+    "mtime": 1796041590.860808,
+    "seen": 1797280739.7339,
+    "ast_hash": "8288ce21e7749b68bdec39cba6b6c553",
     "semantic_hash": ""
   },
   "frontend/src/components/Header.tsx": {
-    "mtime": 1795870720.7080793,
-    "seen": 1796046117.346127,
-    "ast_hash": "2fa9d5640ec16f053e77c9df7c831f2f",
+    "mtime": 1797278884.1297638,
+    "seen": 1797280739.7339046,
+    "ast_hash": "01f62cd2056f995eb9143b65f1f164ec",
     "semantic_hash": ""
   },
   "frontend/src/components/HistoryView.tsx": {
-    "mtime": 1796045547.8947978,
-    "seen": 1796046117.346127,
-    "ast_hash": "566b02391b70abf6ee361d920144c567",
+    "mtime": 1797278884.1297638,
+    "seen": 1797280739.7339072,
+    "ast_hash": "a7b22b6249ac070192c03762133dc913",
     "semantic_hash": ""
   },
   "frontend/src/components/HomeView.tsx": {
-    "mtime": 1796045888.5647635,
-    "seen": 1796046117.346127,
-    "ast_hash": "dcb68ceaaa598f92269c371871e7b84e",
+    "mtime": 1797278884.1297638,
+    "seen": 1797280739.7339082,
+    "ast_hash": "6446cda18edd8af8953b55797f971935",
     "semantic_hash": ""
   },
   "frontend/src/components/JobCard.tsx": {
-    "mtime": 1796045265.166555,
-    "seen": 1796046117.346127,
-    "ast_hash": "d0a41f690908fb3e55c30fc304be6c3b",
+    "mtime": 1796060737.856004,
+    "seen": 1797280739.7339106,
+    "ast_hash": "732a531d4d23c13e631d5c2d07a28c9a",
     "semantic_hash": ""
   },
   "frontend/src/components/MultiUrlModal.tsx": {
-    "mtime": 1795455663.185354,
-    "seen": 1796046117.346127,
-    "ast_hash": "b1e34788e313a5098ec0557de824fe8d",
+    "mtime": 1795006123.6525497,
+    "seen": 1797280739.7339125,
+    "ast_hash": "6bcaccf03c5533a5aab5376a9ce11b7a",
     "semantic_hash": ""
   },
   "frontend/src/components/OnboardingBanner.tsx": {
-    "mtime": 1795455663.1858568,
-    "seen": 1796046117.346127,
-    "ast_hash": "37d593e0964937fac2891ecd0b3e71b1",
+    "mtime": 1795006191.4170704,
+    "seen": 1797280739.7339137,
+    "ast_hash": "819add4378140e1aff7290555d8728a6",
     "semantic_hash": ""
   },
   "frontend/src/components/SettingsView.tsx": {
-    "mtime": 1796046040.6365547,
-    "seen": 1796046117.346127,
-    "ast_hash": "0d0b265164cfc69d8c6722fe899880ef",
+    "mtime": 1797280397.9185193,
+    "seen": 1797280739.7339158,
+    "ast_hash": "78b6af3b5bb4625489bdd089f4a6043f",
     "semantic_hash": ""
   },
   "frontend/src/hooks/useClipboardAutoDetect.ts": {
-    "mtime": 1795455663.186859,
-    "seen": 1796046117.346127,
-    "ast_hash": "0fa72b99b47e8cb66f836d592634763a",
+    "mtime": 1794948402.314182,
+    "seen": 1797280739.7339206,
+    "ast_hash": "1148bacbf840e56f504adc55c25cacb8",
     "semantic_hash": ""
   },
   "frontend/src/hooks/useJobProgress.ts": {
-    "mtime": 1795870720.7110782,
-    "seen": 1796046117.346127,
+    "mtime": 1795541500.1427553,
+    "seen": 1797280739.7339215,
     "ast_hash": "8c343dcdf31fd05d87377f0d38e8cd7d",
     "semantic_hash": ""
   },
   "frontend/src/main.tsx": {
-    "mtime": 1796045238.9259286,
-    "seen": 1796046117.346127,
-    "ast_hash": "dd2babfdbd8fa46388731391731c9051",
+    "mtime": 1796060737.859542,
+    "seen": 1797280739.7339225,
+    "ast_hash": "e6d81581e42941095ef655a7ef2adbaa",
     "semantic_hash": ""
   },
   "frontend/src/services/shareTarget.ts": {
-    "mtime": 1795455663.1888611,
-    "seen": 1796046117.346127,
-    "ast_hash": "f006b6570d8c88633a8650e286df8565",
+    "mtime": 1794957864.9744978,
+    "seen": 1797280739.733928,
+    "ast_hash": "5e010b1a50fd9daa754b7c4bbb38220c",
     "semantic_hash": ""
   },
   "frontend/src/types/api.ts": {
-    "mtime": 1796045251.049949,
-    "seen": 1796046117.346127,
-    "ast_hash": "709d1308af91fdd79e232b3dc4547d56",
+    "mtime": 1797278884.1297638,
+    "seen": 1797280739.7339292,
+    "ast_hash": "3aa7960f8adc3cd39952c7e9c8110083",
     "semantic_hash": ""
   },
   "frontend/src/utils/dedupe.ts": {
-    "mtime": 1795455663.189861,
-    "seen": 1796046117.346127,
-    "ast_hash": "d3cfb7c1156e0e83a19d4e8705bd42de",
+    "mtime": 1795012093.1794882,
+    "seen": 1797280739.7339313,
+    "ast_hash": "8562a87ae4f287eb61235abb78571bb3",
     "semantic_hash": ""
   },
   "frontend/src/utils/format.ts": {
-    "mtime": 1795455663.190361,
-    "seen": 1796046117.346127,
-    "ast_hash": "8e8b10a76c6a873c361a779651ceefa1",
+    "mtime": 1795006000.3586679,
+    "seen": 1797280739.7339346,
+    "ast_hash": "4320f89b929489a36d0148bcac8ffe33",
     "semantic_hash": ""
   },
   "frontend/src/utils/url.ts": {
-    "mtime": 1795872438.2244997,
-    "seen": 1796046117.346127,
-    "ast_hash": "4b9c0eb21fc6bcc5260791eab4221311",
+    "mtime": 1796041590.8648057,
+    "seen": 1797280739.7339365,
+    "ast_hash": "1da7a2e87328d33eae40d722d7c209ba",
     "semantic_hash": ""
   },
   "frontend/src/vite-env.d.ts": {
-    "mtime": 1795455663.1913626,
-    "seen": 1796046117.346127,
-    "ast_hash": "8f68c27c3fc38817b2726b20e2d4f1ee",
+    "mtime": 1794946027.0834267,
+    "seen": 1797280739.7339377,
+    "ast_hash": "0352474ba2918efe13895edbc3780d94",
     "semantic_hash": ""
   },
   "frontend/tailwind.config.js": {
-    "mtime": 1795455663.1913626,
-    "seen": 1796046117.346127,
-    "ast_hash": "ea4bac00391dbc4f9aeebdea274a96f0",
+    "mtime": 1795005977.2371466,
+    "seen": 1797280739.7339387,
+    "ast_hash": "bed95b704f61b31ee5f6b7ad05d6c6c1",
     "semantic_hash": ""
   },
   "frontend/tsconfig.json": {
-    "mtime": 1795455663.1913626,
-    "seen": 1796046117.346127,
-    "ast_hash": "252fea8db33065b6ede923dc79c88fad",
+    "mtime": 1794945723.9027846,
+    "seen": 1797280739.73394,
+    "ast_hash": "712637db92a19ac90a5c911fc434e0e2",
     "semantic_hash": ""
   },
   "frontend/tsconfig.node.json": {
-    "mtime": 1795455663.192366,
-    "seen": 1796046117.346127,
-    "ast_hash": "1b9d83e27fae726e66ba0661575c7f15",
+    "mtime": 1794945725.355145,
+    "seen": 1797280739.733941,
+    "ast_hash": "df562a73dce2f53f022bc93ee20099c2",
     "semantic_hash": ""
   },
   "frontend/vite.config.ts": {
-    "mtime": 1796045876.4442787,
-    "seen": 1796046117.346127,
+    "mtime": 1796060737.8657289,
+    "seen": 1797280739.733942,
     "ast_hash": "9dabcd98877f7d952abe5a5cd87d5ad7",
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1796046040.6555688,
-    "seen": 1796046117.346127,
-    "ast_hash": "4ab54b0f6eff4da5e01dc05b2b124d35",
+    "mtime": 1797278884.1005235,
+    "seen": 1797280739.7339432,
+    "ast_hash": "97cc61f95e2e78b778ec49604b83aff8",
     "semantic_hash": ""
   },
   "DECISIONS.md": {
-    "mtime": 1795455663.1372955,
-    "seen": 1796046117.346127,
-    "ast_hash": "7eb47c0735d689d8b8b4d05c560ab4b8",
+    "mtime": 1797278884.1005235,
+    "seen": 1797280739.733946,
+    "ast_hash": "3f366693502e080eaa5e3f486e5ef583",
     "semantic_hash": ""
   },
   "DropLink-PROJETO.md": {
-    "mtime": 1795455663.1377952,
-    "seen": 1796046117.346127,
-    "ast_hash": "c4db1a2438e9a87892c4c3080a1060a6",
+    "mtime": 1794944593.9290478,
+    "seen": 1797280739.7339473,
+    "ast_hash": "7b04327b0dd6666d978bce3764b7ece4",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795870720.6860492,
-    "seen": 1796046117.346127,
-    "ast_hash": "ab9722413822f997e970107c936484fd",
+    "mtime": 1797278884.1005235,
+    "seen": 1797280739.7339485,
+    "ast_hash": "8924628c01184d58f676775b651966e5",
     "semantic_hash": ""
   },
   "TASKS.md": {
-    "mtime": 1796046040.679083,
-    "seen": 1796046117.346127,
-    "ast_hash": "8d1ee68066b59decbd34968920e5242b",
+    "mtime": 1797278884.1140144,
+    "seen": 1797280739.7339494,
+    "ast_hash": "ee1cd62df40c625c92675da69c4c49bb",
     "semantic_hash": ""
   },
   "docs/maintenance.md": {
-    "mtime": 1796042389.1191154,
-    "seen": 1796046117.346127,
-    "ast_hash": "37531bb08038835c51885e6b714967b9",
+    "mtime": 1797278884.123917,
+    "seen": 1797280739.7339563,
+    "ast_hash": "e9983d7234ce9be75c484770c9d4559c",
     "semantic_hash": ""
   },
   "docs/troubleshooting.md": {
-    "mtime": 1795870720.7015703,
-    "seen": 1796046117.346127,
-    "ast_hash": "371ff72a35ba2e5a2480d1e6387add63",
+    "mtime": 1797278884.123917,
+    "seen": 1797280739.7339618,
+    "ast_hash": "531a15266b7a6095f54df25eaa706ffa",
     "semantic_hash": ""
   },
   "frontend/index.html": {
-    "mtime": 1795455663.1773498,
-    "seen": 1796046117.346127,
-    "ast_hash": "f7bb7320b80b5236a114f859f81140df",
+    "mtime": 1795005974.2879097,
+    "seen": 1797280739.7339628,
+    "ast_hash": "53f0549b5f5e9b793260a6e882f929a8",
     "semantic_hash": ""
   },
   "frontend/public/icons/icon-192.png": {
-    "mtime": 1795455663.1793497,
-    "seen": 1796046117.346127,
+    "mtime": 1794945990.8694284,
+    "seen": 1797280739.733993,
     "ast_hash": "34120fd4c7f76c461fdf8c1523c9699a",
     "semantic_hash": ""
   },
   "frontend/public/icons/icon-512.png": {
-    "mtime": 1795455663.1793497,
-    "seen": 1796046117.346127,
+    "mtime": 1794945990.8763149,
+    "seen": 1797280739.733994,
     "ast_hash": "a702276b096aa164f4fcf1a55b08e51d",
     "semantic_hash": ""
   },
   "frontend/public/icons/icon.svg": {
-    "mtime": 1795455663.1798494,
-    "seen": 1796046117.346127,
-    "ast_hash": "b695ba7e09e9fd71552d6df5395d3c76",
+    "mtime": 1794945799.6746168,
+    "seen": 1797280739.7339952,
+    "ast_hash": "f288ae2c4e273be538f7e1b7b54a9650",
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1796045948.77139,
-    "seen": 1796046117.346127,
-    "ast_hash": "04a91bc6197abd0d7e3d0dae618e013d",
+    "mtime": 1797278884.1005235,
+    "seen": 1797280739.733798,
+    "ast_hash": "a5bb04da37f7e4256696f102b3d8f574",
     "semantic_hash": ""
   },
   "android/app/build.gradle": {
-    "mtime": 1796042389.1401296,
-    "seen": 1796046117.346127,
-    "ast_hash": "1232d9cd79c7746c8f3155df204593c4",
+    "mtime": 1797278884.1140144,
+    "seen": 1797280739.7338042,
+    "ast_hash": "1e1bd074c5698901b23a8700bc330988",
     "semantic_hash": ""
   },
   "android/app/capacitor.build.gradle": {
-    "mtime": 1795455663.1392949,
-    "seen": 1796046117.346127,
-    "ast_hash": "896f9737d09a3199e87e050a2b187bc0",
+    "mtime": 1797280675.282613,
+    "seen": 1797280739.733807,
+    "ast_hash": "b863e425fbde80251bd3c68ac8ccba02",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/DevwolfDownloadService.kt": {
-    "mtime": 1796045979.9352562,
-    "seen": 1796046117.346127,
-    "ast_hash": "ccceba206871a7b945f24a611bcec06b",
+    "mtime": 1797278884.1140144,
+    "seen": 1797280739.7338123,
+    "ast_hash": "5e8c960cc97f51e84aa8b54c0859148c",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/DevwolfNativePlugin.kt": {
-    "mtime": 1796045979.9813209,
-    "seen": 1796046117.346127,
-    "ast_hash": "ea659f4fec700c51787c7ceb3dab95cc",
+    "mtime": 1797278884.1140144,
+    "seen": 1797280739.7338135,
+    "ast_hash": "9ab7ce1d14458d1a18b8159bd92e50a3",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/LocalEngineManager.kt": {
-    "mtime": 1795455663.143304,
-    "seen": 1796046117.346127,
-    "ast_hash": "1ae295ac623ad818120581421187c75c",
+    "mtime": 1797278884.119949,
+    "seen": 1797280739.7338188,
+    "ast_hash": "2f5118072032ea452e37ceb09497e919",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/LocalQueueStore.kt": {
-    "mtime": 1795870720.6910636,
-    "seen": 1796046117.346127,
+    "mtime": 1795541500.1270683,
+    "seen": 1797280739.733821,
     "ast_hash": "84dc6f888133c2cdc177b15e89a480f6",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/MainActivity.kt": {
-    "mtime": 1796045469.1126678,
-    "seen": 1796046117.346127,
-    "ast_hash": "f7697896dde44b8232f8981eefa78ff3",
+    "mtime": 1796060737.8378427,
+    "seen": 1797280739.7338223,
+    "ast_hash": "7dab89663c332b1d6884f42e0c709efc",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/MediaStoreHelper.kt": {
-    "mtime": 1796045399.1240816,
-    "seen": 1796046117.346127,
-    "ast_hash": "94d8fdad124ae13201683c81809825ab",
+    "mtime": 1797278884.12191,
+    "seen": 1797280739.7338235,
+    "ast_hash": "995cbc2b136120ea6985fd94477e84be",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/NotificationActionReceiver.kt": {
-    "mtime": 1795455663.1443045,
-    "seen": 1796046117.346127,
-    "ast_hash": "f5f281403a70112d893c0fc2fa6b1a01",
+    "mtime": 1794948538.6728451,
+    "seen": 1797280739.7338262,
+    "ast_hash": "7586c088a4b1649963d124f8948dda4e",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/SecureVault.kt": {
-    "mtime": 1796045324.1371558,
-    "seen": 1796046117.346127,
-    "ast_hash": "807e7b270b6ccaa251a6d3bfe80977a5",
+    "mtime": 1796060737.8403025,
+    "seen": 1797280739.7338288,
+    "ast_hash": "9a2a636b941c88d1f4bbc0d2ca07d474",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/StatusModeProcessor.kt": {
-    "mtime": 1795455663.1453054,
-    "seen": 1796046117.346127,
-    "ast_hash": "b8d765268c265e73f40ef882da1d595d",
+    "mtime": 1797278884.12191,
+    "seen": 1797280739.73383,
+    "ast_hash": "42ca154f1b226822c048c1cde5b26e00",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/UrlExtractor.kt": {
-    "mtime": 1795870720.692063,
-    "seen": 1796046117.346127,
+    "mtime": 1795541500.1290703,
+    "seen": 1797280739.7338324,
     "ast_hash": "fcf7a9624b1d5fe05c4cdbae239f86bb",
     "semantic_hash": ""
   },
   "android/app/src/test/java/com/devwolf/downloader/StatusModeProcessorTest.kt": {
-    "mtime": 1795455663.1623287,
-    "seen": 1796046117.346127,
-    "ast_hash": "ae6f72bc6108f26043792132717cc008",
+    "mtime": 1797278884.123917,
+    "seen": 1797280739.733852,
+    "ast_hash": "affd8911b59c83134cae1df9430408b9",
     "semantic_hash": ""
   },
   "android/app/src/test/java/com/devwolf/downloader/UrlExtractorTest.kt": {
-    "mtime": 1795455663.1628325,
-    "seen": 1796046117.346127,
-    "ast_hash": "bffc6397b6bac5c3a3b783d4d41ef381",
+    "mtime": 1794974181.4989164,
+    "seen": 1797280739.7338529,
+    "ast_hash": "5b02849160ab98fd99f638854aeeeca0",
     "semantic_hash": ""
   },
   "android/build.gradle": {
-    "mtime": 1795455663.1653316,
-    "seen": 1796046117.346127,
-    "ast_hash": "79d70910c96136a16e08ca5fbe98bc3d",
+    "mtime": 1794948410.8878121,
+    "seen": 1797280739.7338638,
+    "ast_hash": "0be90fd061591887a198a6e813e42759",
     "semantic_hash": ""
   },
   "android/capacitor.settings.gradle": {
-    "mtime": 1795455663.1653316,
-    "seen": 1796046117.346127,
-    "ast_hash": "c25fa6bc646fc4f28775bb3209885c6c",
+    "mtime": 1797280675.282613,
+    "seen": 1797280739.733865,
+    "ast_hash": "e982b9568e2df93dbe843a6635070b90",
     "semantic_hash": ""
   },
   "android/gradlew": {
-    "mtime": 1795455663.1668363,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7338674,
     "ast_hash": "794669d78aef1dd5c7d889ef618b311a",
     "semantic_hash": ""
   },
   "android/settings.gradle": {
-    "mtime": 1795455663.1673408,
-    "seen": 1796046117.346127,
-    "ast_hash": "c609df618dbeec637255380c9f707ccf",
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7338686,
+    "ast_hash": "f6cd925b3f859e23c3d819fe2459e0e4",
     "semantic_hash": ""
   },
   "android/variables.gradle": {
-    "mtime": 1795455663.1678405,
-    "seen": 1796046117.346127,
-    "ast_hash": "32293aeff620cc10298866858c22ddc9",
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7338698,
+    "ast_hash": "4b3fce8ea2a515a9d2e47e74757172ec",
     "semantic_hash": ""
   },
   "frontend/capacitor.config.ts": {
-    "mtime": 1795455663.1768465,
-    "seen": 1796046117.346127,
-    "ast_hash": "c3bd6b5876823c336a015e55e14d2820",
+    "mtime": 1794948360.6643546,
+    "seen": 1797280739.7338843,
+    "ast_hash": "dc2156cb577c304ba7420104409e7955",
     "semantic_hash": ""
   },
   "frontend/src/__tests__/hybridOrchestrator.test.ts": {
-    "mtime": 1795870720.7045777,
-    "seen": 1796046117.346127,
+    "mtime": 1795541500.139065,
+    "seen": 1797280739.7338955,
     "ast_hash": "36c66ff15c187ec260c1de6fcbeee1ef",
     "semantic_hash": ""
   },
   "frontend/src/__tests__/localQueue.test.ts": {
-    "mtime": 1795872024.1751647,
-    "seen": 1796046117.346127,
+    "mtime": 1796041590.859808,
+    "seen": 1797280739.7338977,
     "ast_hash": "4d4547b122de28b39554218a47937cf7",
     "semantic_hash": ""
   },
   "frontend/src/services/hybridOrchestrator.ts": {
-    "mtime": 1795870720.7115774,
-    "seen": 1796046117.346127,
+    "mtime": 1795541500.14389,
+    "seen": 1797280739.7339237,
     "ast_hash": "ec6a970b3bb3547eb77661d14e5a35bd",
     "semantic_hash": ""
   },
   "frontend/src/services/localQueue.ts": {
-    "mtime": 1796045259.6119766,
-    "seen": 1796046117.346127,
-    "ast_hash": "265739afcf43354fcafc609b7a7111ac",
+    "mtime": 1797278884.1297638,
+    "seen": 1797280739.7339249,
+    "ast_hash": "337ed6ffb1af23fa40812b110d109633",
     "semantic_hash": ""
   },
   "frontend/src/services/nativeBridge.ts": {
-    "mtime": 1796046040.6155338,
-    "seen": 1796046117.346127,
-    "ast_hash": "1f6cb2bbb0f52ad74641874f26938046",
+    "mtime": 1797278884.1297638,
+    "seen": 1797280739.7339258,
+    "ast_hash": "edbdc3cce0b8c6c2a5ec31d728031484",
     "semantic_hash": ""
   },
   "frontend/src/services/settingsStorage.ts": {
-    "mtime": 1795870720.713077,
-    "seen": 1796046117.346127,
-    "ast_hash": "89342d0a206333c629a6446655520758",
+    "mtime": 1796048154.2763593,
+    "seen": 1797280739.733927,
+    "ast_hash": "3e73812a7375f51af2ae9acd34642960",
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1796046040.6785808,
-    "seen": 1796046117.346127,
-    "ast_hash": "1a70aa451cb9dedcb7d0bf8ab2bcf999",
+    "mtime": 1797280697.2812626,
+    "seen": 1797280739.7339447,
+    "ast_hash": "aab08d3a9052c0f0ef4dae22be9fd6aa",
     "semantic_hash": ""
   },
   "android/app/src/main/res/drawable-land-hdpi/splash.png": {
-    "mtime": 1795455663.148309,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.733964,
     "ast_hash": "f7a80786dd355bd39014e58027aa6e19",
     "semantic_hash": ""
   },
   "android/app/src/main/res/drawable-land-mdpi/splash.png": {
-    "mtime": 1795455663.149311,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7339654,
     "ast_hash": "acc976d4a36479233371a53021525c0c",
     "semantic_hash": ""
   },
   "android/app/src/main/res/drawable-land-xhdpi/splash.png": {
-    "mtime": 1795455663.149311,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7339664,
     "ast_hash": "b8c72969bc1f78aab71a76035360d4af",
     "semantic_hash": ""
   },
   "android/app/src/main/res/drawable-land-xxhdpi/splash.png": {
-    "mtime": 1795455663.150314,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7339675,
     "ast_hash": "f87e988387b07d843905f38b084929fb",
     "semantic_hash": ""
   },
   "android/app/src/main/res/drawable-land-xxxhdpi/splash.png": {
-    "mtime": 1795455663.1508143,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7339687,
     "ast_hash": "055a69553b16b0bf5f72094a2e459fc7",
     "semantic_hash": ""
   },
   "android/app/src/main/res/drawable-port-hdpi/splash.png": {
-    "mtime": 1795455663.151314,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.73397,
     "ast_hash": "5eb10d16c81338abe8bbc033d49638a8",
     "semantic_hash": ""
   },
   "android/app/src/main/res/drawable-port-mdpi/splash.png": {
-    "mtime": 1795455663.151314,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7339709,
     "ast_hash": "d855a76a5070c8e6fcfd83a27549bdce",
     "semantic_hash": ""
   },
   "android/app/src/main/res/drawable-port-xhdpi/splash.png": {
-    "mtime": 1795455663.151314,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.733972,
     "ast_hash": "df100b2a36bdb98b711cca58941728de",
     "semantic_hash": ""
   },
   "android/app/src/main/res/drawable-port-xxhdpi/splash.png": {
-    "mtime": 1795455663.1523178,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.733973,
     "ast_hash": "2c1b668364e815256f67b71dcdfa4d6e",
     "semantic_hash": ""
   },
   "android/app/src/main/res/drawable-port-xxxhdpi/splash.png": {
-    "mtime": 1795455663.1528225,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7339742,
     "ast_hash": "b5b1b22b59abe686c1df0d74a423d034",
     "semantic_hash": ""
   },
   "android/app/src/main/res/drawable/splash.png": {
-    "mtime": 1795455663.1533217,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7339754,
     "ast_hash": "acc976d4a36479233371a53021525c0c",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-hdpi/ic_launcher.png": {
-    "mtime": 1795455663.154821,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7339766,
     "ast_hash": "1956941339dd5fe36d5c66601c89a08d",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png": {
-    "mtime": 1795455663.154821,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7339776,
     "ast_hash": "73b1e06d769fa08a9c3b8328cc15fd75",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png": {
-    "mtime": 1795455663.1553206,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7339785,
     "ast_hash": "f43e5674865a00186dd76183cf1f2f8e",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-mdpi/ic_launcher.png": {
-    "mtime": 1795455663.1553206,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.73398,
     "ast_hash": "7ed1b3739b83215d0c4a0b4a7f2dcab4",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png": {
-    "mtime": 1795455663.1558204,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.733981,
     "ast_hash": "5b77e8aec8b17eed320a97567c7cb8bf",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png": {
-    "mtime": 1795455663.1558204,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7339818,
     "ast_hash": "a49547a32c7d9b529af607b033811d81",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xhdpi/ic_launcher.png": {
-    "mtime": 1795455663.1568222,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7339833,
     "ast_hash": "5689511ee4e41a367d0342f37ac48bdf",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png": {
-    "mtime": 1795455663.1568222,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7339842,
     "ast_hash": "15cdded29b9877ac98c5931024c5da5d",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png": {
-    "mtime": 1795455663.1573246,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7339852,
     "ast_hash": "c890fa4af62a63486d5dea62441ce7ab",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png": {
-    "mtime": 1795455663.1578255,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7339864,
     "ast_hash": "a3285eeaedda8201f04e7737b9df8421",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png": {
-    "mtime": 1795455663.1578255,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7339876,
     "ast_hash": "4e9584ecc16d1fc75afb798688ce576f",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png": {
-    "mtime": 1795455663.1583257,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7339885,
     "ast_hash": "14cde87848553e24d7106f56eb8ceb6f",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": {
-    "mtime": 1795455663.1588252,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.73399,
     "ast_hash": "9e029293ab1ae8e3a6a7b7d0b7177e46",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png": {
-    "mtime": 1795455663.1588252,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.733991,
     "ast_hash": "ed3696b7c52d9747411a475dbe3fa34a",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png": {
-    "mtime": 1795455663.1593263,
-    "seen": 1796046117.346127,
+    "mtime": 1794507063.0,
+    "seen": 1797280739.7339919,
     "ast_hash": "85addb4159ecd3f76f02fbacd5ec86de",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/InstagramSessionActivity.kt": {
-    "mtime": 1796042389.1411326,
-    "seen": 1796046117.346127,
-    "ast_hash": "59238dd160bc2a5c47d2df2f5feef917",
+    "mtime": 1797278884.1140144,
+    "seen": 1797280739.7338164,
+    "ast_hash": "154d1c17817d096b05ed01fc5c8e104e",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/PerformanceTracker.kt": {
-    "mtime": 1795455663.1448052,
-    "seen": 1796046117.346127,
-    "ast_hash": "3c371bc6d6570518cd41f3af414e5d85",
+    "mtime": 1794973988.094965,
+    "seen": 1797280739.733827,
+    "ast_hash": "96adeabe175e16f7564702ce6aa87d5f",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/resolvers/EngineRouter.kt": {
-    "mtime": 1795872413.8042295,
-    "seen": 1796046117.346127,
-    "ast_hash": "5a26b3c306963e30fa76ef42b752f47f",
+    "mtime": 1796041590.8518085,
+    "seen": 1797280739.7338347,
+    "ast_hash": "894a1259c1bcd24924246ac7e99e85b7",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/resolvers/GalleryDlLocalResolver.kt": {
-    "mtime": 1795872867.7483344,
-    "seen": 1796046117.346127,
-    "ast_hash": "e2a8ef9fc2fa81d307041d411e2f8fb8",
+    "mtime": 1797278884.123917,
+    "seen": 1797280739.7338357,
+    "ast_hash": "51c492b4b83b1bf4b9199fb7bd1c80ee",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/resolvers/HttpMediaDownloader.kt": {
-    "mtime": 1795455663.1468096,
-    "seen": 1796046117.346127,
-    "ast_hash": "a026d8ba05b02fab26d828f725eace7e",
+    "mtime": 1794973809.4821146,
+    "seen": 1797280739.7338371,
+    "ast_hash": "980c3f201bfd4351dd7a72abf1d09a95",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/resolvers/InstagramNativeResolver.kt": {
-    "mtime": 1795871831.156705,
-    "seen": 1796046117.346127,
-    "ast_hash": "ec65e5f11820a61ebfe36ebfaa3b4dd9",
+    "mtime": 1797280559.0567818,
+    "seen": 1797280739.733838,
+    "ast_hash": "d80b22995471978169e5011dbde2e87c",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/resolvers/InstagramParsers.kt": {
-    "mtime": 1795871787.2083554,
-    "seen": 1796046117.346127,
-    "ast_hash": "6fed0092c8f36dccdef3691a48511a1b",
+    "mtime": 1797280538.4043777,
+    "seen": 1797280739.733839,
+    "ast_hash": "ab560944ce5961bdf43b813a1329d71f",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/resolvers/ResolverContract.kt": {
-    "mtime": 1795870720.694064,
-    "seen": 1796046117.346127,
-    "ast_hash": "50be6506b504ec8e062d9893d68aecb4",
+    "mtime": 1797278884.123917,
+    "seen": 1797280739.7338402,
+    "ast_hash": "76d2a52388ffc102c44d160e2ba40cc8",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/resolvers/SafeHttpClient.kt": {
-    "mtime": 1795870720.695064,
-    "seen": 1796046117.346127,
+    "mtime": 1795541500.1326103,
+    "seen": 1797280739.7338414,
     "ast_hash": "f1a61e41e69a8065ff6a1ff10df63a45",
     "semantic_hash": ""
   },
   "android/app/src/test/java/com/devwolf/downloader/PerformanceAndErrorContractTest.kt": {
-    "mtime": 1795455663.1613257,
-    "seen": 1796046117.346127,
-    "ast_hash": "2043efe4736795d4baef2e0ef2f03481",
+    "mtime": 1795012329.9909544,
+    "seen": 1797280739.7338493,
+    "ast_hash": "0b48b416d5058f1ead90e6f095c8ceab",
     "semantic_hash": ""
   },
   "android/app/src/test/java/com/devwolf/downloader/resolvers/DnrAndLocalResolversIntegrationTest.kt": {
-    "mtime": 1795455663.163332,
-    "seen": 1796046117.346127,
-    "ast_hash": "8769c6e5797da814208f0ca823d0b8ed",
+    "mtime": 1794958138.1577413,
+    "seen": 1797280739.7338555,
+    "ast_hash": "a3a73f57e35727a4690af83ed1bd42a1",
     "semantic_hash": ""
   },
   "android/app/src/test/java/com/devwolf/downloader/resolvers/InstagramParsersAndErrorTest.kt": {
-    "mtime": 1795455663.1638327,
-    "seen": 1796046117.346127,
-    "ast_hash": "a8e9008b02ee5fd25828e2c559bacd1d",
+    "mtime": 1797280586.260697,
+    "seen": 1797280739.7338567,
+    "ast_hash": "16dbcb13f77838f53df9d108e07a2fe3",
     "semantic_hash": ""
   },
   "docs/rev-eng/evidence/classes.json": {
-    "mtime": 1795455663.1723413,
-    "seen": 1796046117.346127,
-    "ast_hash": "6a9306b2f1d2a24a27ab473b0734ba31",
+    "mtime": 1794956349.9055965,
+    "seen": 1797280739.7338707,
+    "ast_hash": "57266669dafa43a4f73c86f2ca794ec7",
     "semantic_hash": ""
   },
   "docs/rev-eng/evidence/domains.json": {
-    "mtime": 1795455663.172844,
-    "seen": 1796046117.346127,
+    "mtime": 1794956629.6982005,
+    "seen": 1797280739.7338722,
     "ast_hash": "54bb2eef278eb5da2451c6e21995daed",
     "semantic_hash": ""
   },
   "docs/rev-eng/evidence/erro-terminal.json": {
-    "mtime": 1795455663.172844,
-    "seen": 1796046117.346127,
-    "ast_hash": "7bfb54d077b0e0a463141fa36ba6110d",
+    "mtime": 1794956807.1203258,
+    "seen": 1797280739.7338731,
+    "ast_hash": "2319458086a1bf4bc82171a939fc699d",
     "semantic_hash": ""
   },
   "docs/rev-eng/evidence/method-E.json": {
-    "mtime": 1795455663.1733444,
-    "seen": 1796046117.346127,
+    "mtime": 1794956506.75676,
+    "seen": 1797280739.733874,
     "ast_hash": "72fed8d591848a86047c7f58675739c0",
     "semantic_hash": ""
   },
   "docs/rev-eng/evidence/method-M.json": {
-    "mtime": 1795455663.1733444,
-    "seen": 1796046117.346127,
+    "mtime": 1794956462.1428702,
+    "seen": 1797280739.7338755,
     "ast_hash": "9405473e79f6ccf8196b17a8372f7380",
     "semantic_hash": ""
   },
   "docs/rev-eng/evidence/method-N.json": {
-    "mtime": 1795455663.1738434,
-    "seen": 1796046117.346127,
+    "mtime": 1794956485.836113,
+    "seen": 1797280739.7338765,
     "ast_hash": "917e69b915f9ea548970a0a23103dca5",
     "semantic_hash": ""
   },
   "docs/rev-eng/evidence/package.json": {
-    "mtime": 1795455663.1743436,
-    "seen": 1796046117.346127,
-    "ast_hash": "d9ffd20d89af7e21d6fc2233b4f05d48",
+    "mtime": 1794956314.688933,
+    "seen": 1797280739.7338774,
+    "ast_hash": "2fc561c23860321ca1fc39eee44a65bd",
     "semantic_hash": ""
   },
   "docs/rev-eng/evidence/refs-N.json": {
-    "mtime": 1795455663.1743436,
-    "seen": 1796046117.346127,
+    "mtime": 1794956538.8395176,
+    "seen": 1797280739.7338789,
     "ast_hash": "2b33a86ff6366d424bec6a0f32dbaf07",
     "semantic_hash": ""
   },
   "docs/rev-eng/integridade.json": {
-    "mtime": 1795455663.174845,
-    "seen": 1796046117.346127,
+    "mtime": 1794956855.2224646,
+    "seen": 1797280739.73388,
     "ast_hash": "2cd043801ad0513862eb5f8b22d2b9e9",
     "semantic_hash": ""
   },
   "docs/rev-eng/scripts/ExportApk.java": {
-    "mtime": 1795455663.1753447,
-    "seen": 1796046117.346127,
-    "ast_hash": "cb64bf50d2d2856148c7b2d568a8ee43",
+    "mtime": 1794956365.2176168,
+    "seen": 1797280739.733881,
+    "ast_hash": "33cfec4d8a17f24b34c8c1e778f01641",
     "semantic_hash": ""
   },
   "docs/rev-eng/scripts/inventory.py": {
-    "mtime": 1795455663.1758435,
-    "seen": 1796046117.346127,
-    "ast_hash": "2e5d5a6d80babb43f38647a22bf053fd",
+    "mtime": 1794956547.1000123,
+    "seen": 1797280739.7338822,
+    "ast_hash": "8cc8f51172b0880f27cbdb20fa507ae2",
     "semantic_hash": ""
   },
   "docs/rev-eng/scripts/verificar-erros.cjs": {
-    "mtime": 1795455663.1758435,
-    "seen": 1796046117.346127,
-    "ast_hash": "0749624c08f95cf37a65b64b67aaa2f4",
+    "mtime": 1794956800.541919,
+    "seen": 1797280739.7338834,
+    "ast_hash": "22ed0d976c13f639e4bd4caf4442fc45",
     "semantic_hash": ""
   },
   "frontend/src/__tests__/errorContract.test.ts": {
-    "mtime": 1796045876.509833,
-    "seen": 1796046117.346127,
-    "ast_hash": "aeb20bd532c72696e7b19b231d215901",
+    "mtime": 1797278884.1297638,
+    "seen": 1797280739.7338943,
+    "ast_hash": "f29cf1deb78edd4379be1ff7f4f145ff",
     "semantic_hash": ""
   },
   "frontend/src/utils/errorContract.ts": {
-    "mtime": 1796045251.0890627,
-    "seen": 1796046117.346127,
-    "ast_hash": "abf872267eff9638ee3e155871c6737b",
+    "mtime": 1797278884.1297638,
+    "seen": 1797280739.7339332,
+    "ast_hash": "0fd3efb9c233c4fc3aabcd35fd96d47a",
     "semantic_hash": ""
   },
   "docs/DNR-ARCHITECTURE.md": {
-    "mtime": 1795455663.1678405,
-    "seen": 1796046117.346127,
-    "ast_hash": "a0d3d2b5975f75c21970173557514b9e",
+    "mtime": 1794974104.5167174,
+    "seen": 1797280739.733952,
+    "ast_hash": "40942ef9b26f1023c2822681de2f4e80",
     "semantic_hash": ""
   },
   "docs/rev-eng/EVIDENCIAS.md": {
-    "mtime": 1795455663.1703403,
-    "seen": 1796046117.346127,
+    "mtime": 1794956854.7172563,
+    "seen": 1797280739.7339573,
     "ast_hash": "2b20774996cf5b570217802dbb360317",
     "semantic_hash": ""
   },
   "docs/rev-eng/METODOLOGIA.md": {
-    "mtime": 1795455663.1708398,
-    "seen": 1796046117.346127,
-    "ast_hash": "8bc51ef33f5e4edac2c24e99f8f2aeba",
+    "mtime": 1794956800.5429256,
+    "seen": 1797280739.7339585,
+    "ast_hash": "6579fefc3a4fcef77538fe952d32183c",
     "semantic_hash": ""
   },
   "docs/rev-eng/README.md": {
-    "mtime": 1795455663.1708398,
-    "seen": 1796046117.346127,
-    "ast_hash": "2d985047f81af5e782155eaf57075d05",
+    "mtime": 1794956800.5429256,
+    "seen": 1797280739.7339597,
+    "ast_hash": "a2645b0b127b4533d1818458d235be1f",
     "semantic_hash": ""
   },
   "docs/rev-eng/RELATORIO.md": {
-    "mtime": 1795455663.1713388,
-    "seen": 1796046117.346127,
-    "ast_hash": "24990b96de51fa48f257b1f915b17b41",
+    "mtime": 1794956800.540542,
+    "seen": 1797280739.7339606,
+    "ast_hash": "0101dbff6cb6212a469397b1f01f3b25",
     "semantic_hash": ""
   },
   "android/app/src/test/java/com/devwolf/downloader/resolvers/Rc1DiagnosticAuditTest.kt": {
-    "mtime": 1795455663.164332,
-    "seen": 1796046117.346127,
-    "ast_hash": "da230ec0b80b4e004249e13f83ad005a",
+    "mtime": 1797278884.3352747,
+    "seen": 1797280739.73386,
+    "ast_hash": "daa9cf747a47a5994c4cb36e09953b81",
     "semantic_hash": ""
   },
   "docs/diagnostics/rc1/README.md": {
-    "mtime": 1795455663.1688406,
-    "seen": 1796046117.346127,
-    "ast_hash": "61b2981e17c8b81344f5658649d34abe",
+    "mtime": 1794964333.2784016,
+    "seen": 1797280739.733953,
+    "ast_hash": "95be6ed4f347471d25d7c2ab4f7bfc43",
     "semantic_hash": ""
   },
   "docs/diagnostics/rc1/reddit-audit.md": {
-    "mtime": 1795455663.1693406,
-    "seen": 1796046117.346127,
-    "ast_hash": "41010d71d5a00e723129932d421cded8",
+    "mtime": 1794964334.7321486,
+    "seen": 1797280739.733954,
+    "ast_hash": "bb9d1d081b0670e9ce0e4c7f6c4b56aa",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/resolvers/ThreadsNativeResolver.kt": {
-    "mtime": 1795455663.148309,
-    "seen": 1796046117.346127,
-    "ast_hash": "56507c2b78d83f50d8aad0fc14fd0f71",
+    "mtime": 1795008796.7445815,
+    "seen": 1797280739.7338426,
+    "ast_hash": "e8bd2d4b77d2bde723b2ddecea2595b6",
     "semantic_hash": ""
   },
   "android/app/src/test/java/com/devwolf/downloader/resolvers/Rc3EnginesRegressionTest.kt": {
-    "mtime": 1795870720.6990635,
-    "seen": 1796046117.346127,
-    "ast_hash": "8f7714a1846756c624bf0069812c3e75",
+    "mtime": 1795549413.3327408,
+    "seen": 1797280739.7338614,
+    "ast_hash": "c981b65b42800d7e724e2460268f12ce",
     "semantic_hash": ""
   },
   "docs/diagnostics/rc3/README.md": {
-    "mtime": 1795455663.1693406,
-    "seen": 1796046117.346127,
-    "ast_hash": "9bb97ba758d09d89fd4a0e71acdfc79e",
+    "mtime": 1794974098.1060662,
+    "seen": 1797280739.7339551,
+    "ast_hash": "34c4b217d38e31e74a7d6e76c52d91ff",
     "semantic_hash": ""
   },
   "frontend/src/components/AddLinkModal.tsx": {
-    "mtime": 1795455663.1828544,
-    "seen": 1796046117.346127,
-    "ast_hash": "0baca8bdf0d12ef61474184351546e99",
+    "mtime": 1795008508.3199074,
+    "seen": 1797280739.733901,
+    "ast_hash": "7908836a83e90381dd6324be6c051618",
     "semantic_hash": ""
   },
   "frontend/src/components/HeroActionsModal.tsx": {
-    "mtime": 1795455663.1838543,
-    "seen": 1796046117.346127,
-    "ast_hash": "7168cea0887bf738f385dfa7b278d772",
+    "mtime": 1795006122.349172,
+    "seen": 1797280739.733906,
+    "ast_hash": "218097ef590d0a01a45841558bf7aed9",
     "semantic_hash": ""
   },
   "frontend/src/components/HowToDownloadModal.tsx": {
-    "mtime": 1795455663.184854,
-    "seen": 1796046117.346127,
-    "ast_hash": "56ad08c86d5743bf0c3df9c12ed28240",
+    "mtime": 1796048154.2722385,
+    "seen": 1797280739.7339096,
+    "ast_hash": "810a7e11f39768101e524e40df76ae3e",
     "semantic_hash": ""
   },
   "frontend/src/components/MediaThumbnail.tsx": {
-    "mtime": 1796045518.379489,
-    "seen": 1796046117.346127,
+    "mtime": 1796060737.856004,
+    "seen": 1797280739.7339115,
     "ast_hash": "696154ff6d3a48b037ab2c67568cf890",
     "semantic_hash": ""
   },
   "frontend/src/utils/dialogHelpers.ts": {
-    "mtime": 1795455663.189861,
-    "seen": 1796046117.346127,
-    "ast_hash": "136dc6cacb2db9a0def529aa1b244098",
+    "mtime": 1795006063.2798116,
+    "seen": 1797280739.7339323,
+    "ast_hash": "b11b5a0908daa56cd884190f375de009",
     "semantic_hash": ""
   },
   "frontend/src/components/PlatformIcon.tsx": {
-    "mtime": 1795455663.1858568,
-    "seen": 1796046117.346127,
-    "ast_hash": "9f09a38e0e58628c8bf0c62efa2a9b3a",
-    "semantic_hash": ""
-  },
-  ".claude/launch.json": {
-    "mtime": 1795871910.850556,
-    "seen": 1796046117.346127,
-    "ast_hash": "5c87cb656b51b4a5c487d89bca0c809a",
+    "mtime": 1795012091.6463716,
+    "seen": 1797280739.7339149,
+    "ast_hash": "a05d8822e30e77931a2d0c468626f4bb",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/AppUpdateManager.kt": {
-    "mtime": 1795870720.6885552,
-    "seen": 1796046117.346127,
-    "ast_hash": "494ce86ca59a58afbe6a0e29fc478960",
+    "mtime": 1797280414.2357779,
+    "seen": 1797280739.7338092,
+    "ast_hash": "6c329a25fa1b3cdb011330ce5c630a2a",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/ClipboardBubbleService.kt": {
-    "mtime": 1795871103.3335295,
-    "seen": 1796046117.346127,
-    "ast_hash": "10b13a2f49b7ee08aae7a1a5b8f4fe9d",
+    "mtime": 1797280387.5581162,
+    "seen": 1797280739.7338107,
+    "ast_hash": "47dc3411c90477a369cddfa29312bf65",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/DownloadCarouselState.kt": {
-    "mtime": 1796045979.931253,
-    "seen": 1796046117.346127,
-    "ast_hash": "864fca7d0fad2ecfb521bd266676006b",
+    "mtime": 1796060737.8348453,
+    "seen": 1797280739.7338147,
+    "ast_hash": "0cbd04d956b06232f24ae2b1d3a51ef6",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/devwolf/downloader/WhatsAppStatusThumbnail.kt": {
-    "mtime": 1796045979.9467623,
-    "seen": 1796046117.346127,
-    "ast_hash": "1aad9be8217c2a91aadebba70d0578c5",
+    "mtime": 1797278884.123917,
+    "seen": 1797280739.7338338,
+    "ast_hash": "336f460241283ec49eb11bd7c594dd99",
     "semantic_hash": ""
   },
   "android/app/src/test/java/com/devwolf/downloader/AppUpdateManagerTest.kt": {
-    "mtime": 1795870720.6965647,
-    "seen": 1796046117.346127,
-    "ast_hash": "05272007c1cff7d490f78de3830aaf42",
+    "mtime": 1797280414.2543962,
+    "seen": 1797280739.7338443,
+    "ast_hash": "514a882e69f376fac96df4d1649a9062",
     "semantic_hash": ""
   },
   "android/app/src/test/java/com/devwolf/downloader/BridgeStorageTest.kt": {
-    "mtime": 1796045948.7773921,
-    "seen": 1796046117.346127,
-    "ast_hash": "a62d11ff72a7d6aaa8c461f6b1eda4c9",
+    "mtime": 1796060737.8433218,
+    "seen": 1797280739.7338455,
+    "ast_hash": "ab0c48cb168675d827ab0eb2662ede6a",
     "semantic_hash": ""
   },
   "android/app/src/test/java/com/devwolf/downloader/ReviewFixesRegressionTest.kt": {
-    "mtime": 1795870720.6975653,
-    "seen": 1796046117.346127,
+    "mtime": 1795541500.1350687,
+    "seen": 1797280739.7338507,
     "ast_hash": "b4871eb6fae01531d07dcad4b3e0531a",
     "semantic_hash": ""
   },
   "android/app/src/test/java/com/devwolf/downloader/WhatsAppStatusesBridgeTest.kt": {
-    "mtime": 1795870720.6980636,
-    "seen": 1796046117.346127,
-    "ast_hash": "d7f4e8cda191b4f3be163694051360d9",
+    "mtime": 1795550664.310544,
+    "seen": 1797280739.7338545,
+    "ast_hash": "9f4274e33fa512731342ee3ec2b04d4a",
     "semantic_hash": ""
   },
   "android/app/src/test/java/com/devwolf/downloader/resolvers/PinterestApiAndInstagramStoriesTest.kt": {
-    "mtime": 1795872006.0349123,
-    "seen": 1796046117.346127,
-    "ast_hash": "5e7e76b84f887bf6f684439c7613c0d5",
+    "mtime": 1797278884.333534,
+    "seen": 1797280739.733858,
+    "ast_hash": "c2ac4af6ff41530c9caccb046cf2c1b7",
     "semantic_hash": ""
   },
   "android/app/src/test/java/com/devwolf/downloader/resolvers/YouTubeImagesTest.kt": {
-    "mtime": 1795872512.0032365,
-    "seen": 1796046117.346127,
-    "ast_hash": "aa34827e0752f19a0e19e70c50dd2492",
+    "mtime": 1796041590.8568108,
+    "seen": 1797280739.7338626,
+    "ast_hash": "24979fa18e44fd9fdd2ad50b3de46d8a",
     "semantic_hash": ""
   },
   "frontend/src/__tests__/appUpdates.test.ts": {
-    "mtime": 1795870720.7040782,
-    "seen": 1796046117.346127,
+    "mtime": 1795541500.1380656,
+    "seen": 1797280739.733891,
     "ast_hash": "16f71d11abf76b79ca4e9d65f15a590e",
     "semantic_hash": ""
   },
   "frontend/src/__tests__/setup.ts": {
-    "mtime": 1796045876.4507802,
-    "seen": 1796046117.346127,
-    "ast_hash": "5b7754fc646b3aa1adee44b4ae97c112",
+    "mtime": 1797280378.607077,
+    "seen": 1797280739.733899,
+    "ast_hash": "4bcd0ccb8c493407db3bbe56f1e93b55",
     "semantic_hash": ""
   },
   "frontend/src/components/AppErrorBoundary.tsx": {
-    "mtime": 1796045238.7223186,
-    "seen": 1796046117.346127,
-    "ast_hash": "e3054cd398579b4fcdd2d197aeb2d57b",
+    "mtime": 1796060737.8510015,
+    "seen": 1797280739.7339025,
+    "ast_hash": "e174e55738a5a7a2945a447118df0214",
     "semantic_hash": ""
   },
   "frontend/src/components/AppUpdatesSection.tsx": {
-    "mtime": 1795870720.7070777,
-    "seen": 1796046117.346127,
+    "mtime": 1795541500.140753,
+    "seen": 1797280739.7339034,
     "ast_hash": "aed26d6906cc24f094ec64057d825f89",
     "semantic_hash": ""
   },
-  "frontend/src/components/SettingsAccountsSection.tsx": {
-    "mtime": 1796046053.2595077,
-    "seen": 1796046117.346127,
-    "ast_hash": "6b65df64b0635cfb36c4349cb2732c87",
-    "semantic_hash": ""
-  },
   "frontend/src/components/WhatsAppStatusesView.tsx": {
-    "mtime": 1795870720.7100775,
-    "seen": 1796046117.346127,
-    "ast_hash": "d834fb2250f3e5fbcc663944fd347ef9",
-    "semantic_hash": ""
-  },
-  "frontend/src/styles/index.css": {
-    "mtime": 1795455663.1888611,
-    "seen": 1796046117.346127,
-    "ast_hash": "1337d0425bc26533653f5f34a8dd0eb8",
+    "mtime": 1797278884.1297638,
+    "seen": 1797280739.733918,
+    "ast_hash": "34be0ff47957dad1692b21858be6599c",
     "semantic_hash": ""
   },
   "docs/ANDROID-QUICK-ACTIONS.md": {
-    "mtime": 1796046040.65957,
-    "seen": 1796046117.346127,
-    "ast_hash": "74456a7f8cd56233b4edc781af4a7951",
+    "mtime": 1796060737.8443034,
+    "seen": 1797280739.7339506,
+    "ast_hash": "97fa0571e55f4b2e375cbb6596a65d52",
     "semantic_hash": ""
   },
-  "frontend/package-lock.json": {
-    "mtime": 1796042389.1421366,
-    "seen": 1796046117.346127,
-    "ast_hash": "bd3057122647552d64ab6c435e64d799",
+  "android/app/src/main/java/com/devwolf/downloader/JobWorkspaces.kt": {
+    "mtime": 1797278884.119949,
+    "seen": 1797280739.7338176,
+    "ast_hash": "db3cd497f9c9d2559381919cac194d42",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/devwolf/downloader/NativePreferences.kt": {
+    "mtime": 1797278884.12191,
+    "seen": 1797280739.7338247,
+    "ast_hash": "e17b1c11c9f6639108926ad1523c5663",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/devwolf/downloader/TwitterVideoRemuxer.java": {
+    "mtime": 1797278884.12191,
+    "seen": 1797280739.7338312,
+    "ast_hash": "88153951709292ad08c6097946562d28",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/devwolf/downloader/GalleryAndRemuxTest.kt": {
+    "mtime": 1797278884.123917,
+    "seen": 1797280739.733847,
+    "ast_hash": "df2c5afb712103003ecad0342426ea68",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/devwolf/downloader/JobWorkspacesTest.kt": {
+    "mtime": 1797278884.123917,
+    "seen": 1797280739.7338483,
+    "ast_hash": "2b4c6311e94354494ec35f07c02f628e",
+    "semantic_hash": ""
+  },
+  "frontend/src/__tests__/downloadsAndStatusUi.test.tsx": {
+    "mtime": 1797280441.6265733,
+    "seen": 1797280739.7338932,
+    "ast_hash": "5088d30e22ce2860068eaf75a49997a9",
+    "semantic_hash": ""
+  },
+  "frontend/src/__tests__/jobTitleAndDataSaver.test.ts": {
+    "mtime": 1797278884.1297638,
+    "seen": 1797280739.7338965,
+    "ast_hash": "ee345b1777968e3e984514de059abc83",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/WhatsAppIcon.tsx": {
+    "mtime": 1797278884.1297638,
+    "seen": 1797280739.733917,
+    "ast_hash": "7a140c73cba32ffdf4b0683a388e3ed2",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/YtdlpUpdatesSection.tsx": {
+    "mtime": 1797278884.1297638,
+    "seen": 1797280739.7339191,
+    "ast_hash": "9727e33e40c11527a81b37320e60ef86",
+    "semantic_hash": ""
+  },
+  "frontend/src/utils/dataSaver.ts": {
+    "mtime": 1797278884.1297638,
+    "seen": 1797280739.7339303,
+    "ast_hash": "513a62ec6dcb05c41b10f2a87401d833",
+    "semantic_hash": ""
+  },
+  "frontend/src/utils/jobTitle.ts": {
+    "mtime": 1797278884.1297638,
+    "seen": 1797280739.7339356,
+    "ast_hash": "d87be4ee9c66b3b8731a6c720e7c9c37",
     "semantic_hash": ""
   }
 }

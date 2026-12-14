@@ -9,6 +9,7 @@ import {
   KeyRound,
   LogIn,
   LogOut,
+  Share2,
 } from 'lucide-react';
 import { nativeBridge } from '../services/nativeBridge';
 import { AppUpdatesSection } from './AppUpdatesSection';
@@ -233,7 +234,7 @@ export function SettingsView({
     }
   };
 
-  const handleCopySanitizedLog = async () => {
+  const buildSanitizedLogText = () => {
     const payload = {
       app: 'Devwolf Downloader',
       platform: diagReport?.platform ?? null,
@@ -265,13 +266,53 @@ export function SettingsView({
         ? sanitizeDiagnosticText(diagReport.sanitizedLog)
         : null,
     };
-    const text = sanitizeDiagnosticText(JSON.stringify(payload, null, 2));
+    return sanitizeDiagnosticText(JSON.stringify(payload, null, 2));
+  };
+
+  const copyDiagnosticText = async (text: string) => {
+    await navigator.clipboard.writeText(text);
+    setDiagCopied(true);
+    window.setTimeout(() => setDiagCopied(false), 2000);
+  };
+
+  const handleCopySanitizedLog = async () => {
     try {
-      await navigator.clipboard.writeText(text);
-      setDiagCopied(true);
-      window.setTimeout(() => setDiagCopied(false), 2000);
+      await copyDiagnosticText(buildSanitizedLogText());
     } catch {
       setError('Não foi possível copiar o log para a área de transferência.');
+    }
+  };
+
+  const handleShareDiagnostics = async () => {
+    const text = buildSanitizedLogText();
+    setError(null);
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: 'Diagnóstico Devwolf Downloader',
+          text,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+      }
+    }
+    try {
+      const shared = await nativeBridge.shareMedia({
+        title: 'Diagnóstico Devwolf Downloader',
+        text,
+      });
+      if (shared) return;
+    } catch {
+      // Fallback para área de transferência se o compartilhamento de texto não for suportado
+    }
+    try {
+      await copyDiagnosticText(text);
+      setNotice('Compartilhamento indisponível; diagnóstico copiado para a área de transferência.');
+    } catch {
+      setError('Não foi possível compartilhar nem copiar o diagnóstico.');
     }
   };
 
@@ -731,23 +772,33 @@ export function SettingsView({
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={() => void handleCopySanitizedLog()}
-              className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-2xl border border-[#7C5CFF]/25 bg-[#7C5CFF]/10 px-4 text-xs font-semibold text-[#5E43F3] transition hover:bg-[#7C5CFF]/20 dark:text-[#C4B5FD]"
-            >
-              {diagCopied ? (
-                <>
-                  <Check className="h-4 w-4" aria-hidden="true" />
-                  <span>Log sanitizado copiado!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-4 w-4" aria-hidden="true" />
-                  <span>Copiar log sanitizado</span>
-                </>
-              )}
-            </button>
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => void handleCopySanitizedLog()}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-2xl border border-[#7C5CFF]/25 bg-[#7C5CFF]/10 px-4 text-xs font-semibold text-[#5E43F3] transition hover:bg-[#7C5CFF]/20 dark:text-[#C4B5FD]"
+              >
+                {diagCopied ? (
+                  <>
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                    <span>Log sanitizado copiado!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4" aria-hidden="true" />
+                    <span>Copiar log sanitizado</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleShareDiagnostics()}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-2xl border border-[#7C5CFF]/25 bg-[#7C5CFF]/10 px-4 text-xs font-semibold text-[#5E43F3] transition hover:bg-[#7C5CFF]/20 dark:text-[#C4B5FD]"
+              >
+                <Share2 className="h-4 w-4" aria-hidden="true" />
+                <span>Compartilhar diagnóstico</span>
+              </button>
+            </div>
             </details>
           </div>
         )}

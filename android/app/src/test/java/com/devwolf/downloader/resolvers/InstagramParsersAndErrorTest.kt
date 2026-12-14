@@ -1,10 +1,15 @@
 package com.devwolf.downloader.resolvers
 
+import okhttp3.mockwebserver.Dispatcher
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 class InstagramParsersAndErrorTest {
@@ -316,5 +321,271 @@ class InstagramParsersAndErrorTest {
         assertFalse(fatalOnly.contains("90 days"))
         assertTrue(fatalOnly.contains("429"))
         assertNull(InstagramParsers.parseWebPageHtml("<html><body>Empty</body></html>", "None1"))
+    }
+
+    @Test
+    fun parsesApiPhotoPayloadsForV1ItemsGraphImageAndXdtCarousel() {
+        // 1. V1 API items[0] with media_type == 1 & image_versions2
+        val v1Photo = InstagramParsers.parseApiMediaJson(
+            """
+            {
+              "items": [{
+                "pk": "3882353989779725548",
+                "code": "Dg2jcsluxzs",
+                "media_type": 1,
+                "user": { "username": "foto_user", "is_private": false },
+                "caption": { "text": "Foto V1 API" },
+                "image_versions2": {
+                  "candidates": [
+                    { "width": 640, "height": 800, "url": "https://scontent.cdninstagram.com/v/p640.jpg" },
+                    { "width": 1080, "height": 1350, "url": "https://scontent.cdninstagram.com/v/p1080.jpg" }
+                  ]
+                }
+              }],
+              "status": "ok"
+            }
+            """.trimIndent(),
+            "Dg2jcsluxzs",
+        )
+        assertNotNull(v1Photo)
+        assertEquals(1, v1Photo!!.items.size)
+        assertEquals(MediaItemType.IMAGE, v1Photo.items[0].type)
+        assertEquals("https://scontent.cdninstagram.com/v/p1080.jpg", v1Photo.items[0].url)
+        assertEquals("foto_user", v1Photo.author)
+
+        // 2. GraphQL graphql.shortcode_media GraphImage
+        val graphImage = InstagramParsers.parseApiMediaJson(
+            """
+            {
+              "graphql": {
+                "shortcode_media": {
+                  "__typename": "GraphImage",
+                  "shortcode": "Dg2jcsluxzs",
+                  "is_video": false,
+                  "owner": { "username": "gql_author", "is_private": false },
+                  "display_url": "https://scontent.cdninstagram.com/v/gql_base.jpg",
+                  "display_resources": [
+                    { "src": "https://scontent.cdninstagram.com/v/gql_640.jpg", "config_width": 640, "config_height": 640 },
+                    { "src": "https://scontent.cdninstagram.com/v/gql_1080.jpg", "config_width": 1080, "config_height": 1080 }
+                  ]
+                }
+              }
+            }
+            """.trimIndent(),
+            "Dg2jcsluxzs",
+        )
+        assertNotNull(graphImage)
+        assertEquals(1, graphImage!!.items.size)
+        assertEquals(MediaItemType.IMAGE, graphImage.items[0].type)
+        assertEquals("https://scontent.cdninstagram.com/v/gql_1080.jpg", graphImage.items[0].url)
+        assertEquals("gql_author", graphImage.author)
+
+        // 3. data.xdt_shortcode_media with carousel_media preserves all slides instead of parent display_url
+        val xdtCarousel = InstagramParsers.parseApiMediaJson(
+            """
+            {
+              "data": {
+                "xdt_shortcode_media": {
+                  "shortcode": "Dg2jcsluxzs",
+                  "display_url": "https://scontent.cdninstagram.com/v/cover_only.jpg",
+                  "carousel_media": [
+                    { "media_type": 1, "image_versions2": { "candidates": [{ "width": 1080, "height": 1350, "url": "https://scontent.cdninstagram.com/v/c1.jpg" }] } },
+                    { "media_type": 1, "image_versions2": { "candidates": [{ "width": 1080, "height": 1350, "url": "https://scontent.cdninstagram.com/v/c2.jpg" }] } }
+                  ]
+                }
+              }
+            }
+            """.trimIndent(),
+            "Dg2jcsluxzs",
+        )
+        assertNotNull(xdtCarousel)
+        assertEquals(2, xdtCarousel!!.items.size)
+        assertEquals("https://scontent.cdninstagram.com/v/c1.jpg", xdtCarousel.items[0].url)
+        assertEquals("https://scontent.cdninstagram.com/v/c2.jpg", xdtCarousel.items[1].url)
+    }
+
+    @Test
+    fun webPageAndEmbedPhotoFallbacksResolveImagesWhileGuardingAgainstVideoThumbnails() {
+        // 1. WebPage Relay JSON script containing only image_versions2 (no video_versions/carousel_media)
+        val relayPhotoHtml = """
+            <html><body>
+            <script type="application/json">
+            {"require":[["RelayPrefetchedStreamCache","next",[],[{"__bbox":{"result":{"data":{"media_post":{"code":"Dg2jcsluxzs","media_type":1,"image_versions2":{"candidates":[{"width":1080,"height":1350,"url":"https://scontent.cdninstagram.com/v/relay_photo.jpg"}]}}}}}}]]]}
+            </script>
+            </body></html>
+        """.trimIndent()
+        val relayParsed = InstagramParsers.parseWebPageHtml(relayPhotoHtml, "Dg2jcsluxzs", allowOgImageFallback = false)
+        assertNotNull(relayParsed)
+        assertEquals(MediaItemType.IMAGE, relayParsed!!.items.single().type)
+        assertEquals("https://scontent.cdninstagram.com/v/relay_photo.jpg", relayParsed.items.single().url)
+
+        // 2. LD+JSON ImageObject (image as nested object)
+        val ldImageHtml = """
+            <html><head>
+            <script type="application/ld+json">
+            {"@type":"ImageObject","image":{"@type":"ImageObject","url":"https://scontent.cdninstagram.com/v/ld_photo.jpg"}}
+            </script>
+            </head></html>
+        """.trimIndent()
+        val ldImageParsed = InstagramParsers.parseWebPageHtml(ldImageHtml, "Dg2jcsluxzs", allowOgImageFallback = false)
+        assertEquals("https://scontent.cdninstagram.com/v/ld_photo.jpg", ldImageParsed?.items?.single()?.url)
+
+        // 3. OpenGraph / Twitter image fallback works for /p/ photo posts without video indicators
+        val ogPhotoHtml = """
+            <html><head>
+              <meta name="twitter:image" content="https://scontent.cdninstagram.com/v/tw_photo.jpg" />
+            </head><body></body></html>
+        """.trimIndent()
+        val ogParsed = InstagramParsers.parseWebPageHtml(ogPhotoHtml, "Dg2jcsluxzs", allowOgImageFallback = true)
+        assertNotNull(ogParsed)
+        assertEquals(MediaItemType.IMAGE, ogParsed!!.items.single().type)
+        assertEquals("https://scontent.cdninstagram.com/v/tw_photo.jpg", ogParsed.items.single().url)
+
+        // 4. OpenGraph MUST NOT return a video cover thumbnail when video indicators exist or fallback is disabled
+        val videoThumbWithIsVideo = """
+            <html><head>
+              <meta property="og:image" content="https://scontent.cdninstagram.com/v/video_cover.jpg" />
+            </head><body>
+              <script>{"is_video":true}</script>
+            </body></html>
+        """.trimIndent()
+        assertNull(InstagramParsers.parseWebPageHtml(videoThumbWithIsVideo, "Vid123", allowOgImageFallback = true))
+        assertNull(InstagramParsers.parseWebPageHtml(ogPhotoHtml, "Reel123", allowOgImageFallback = false))
+
+        // 5. Embed DOM fallback resolves EmbeddedMediaImage / scontent img (ignoring Header avatar)
+        val embedPhotoHtml = """
+            <html><body>
+              <div class="Embed">
+                <div class="Header"><img class="Avatar" src="https://scontent.cdninstagram.com/s150x150/avatar.jpg" /></div>
+                <div class="EmbedFrame">
+                  <img class="EmbeddedMediaImage" src="https://scontent.cdninstagram.com/v/embed_640.jpg"
+                       srcset="https://scontent.cdninstagram.com/v/embed_640.jpg 640w, https://scontent.cdninstagram.com/v/embed_1080.jpg 1080w" />
+                </div>
+              </div>
+            </body></html>
+        """.trimIndent()
+        val embedParsed = InstagramParsers.parseEmbedCaptionedHtml(embedPhotoHtml, "Dg2jcsluxzs", allowImageFallback = true)
+        assertNotNull(embedParsed)
+        assertEquals(MediaItemType.IMAGE, embedParsed!!.items.single().type)
+        assertEquals("https://scontent.cdninstagram.com/v/embed_1080.jpg", embedParsed.items.single().url)
+
+        // 6. Embed with <video> or VideoSprite MUST NOT fall back to EmbeddedMediaImage cover
+        val embedVideoHtml = """
+            <html><body>
+              <div class="Embed">
+                <video class="EmbeddedMediaVideo" poster="https://scontent.cdninstagram.com/v/cover.jpg"></video>
+                <img class="EmbeddedMediaImage" src="https://scontent.cdninstagram.com/v/cover.jpg" />
+              </div>
+            </body></html>
+        """.trimIndent()
+        assertNull(InstagramParsers.parseEmbedCaptionedHtml(embedVideoHtml, "VidEmbed1", allowImageFallback = true))
+
+        // 7. Escaped contextJSON containing `}"` inside caption still parses cleanly
+        val escapedEmbedHtml = """
+            <html><body><script>
+            window.__init({"contextJSON":"{\"context\":{\"gql_data\":{\"shortcode_media\":{\"shortcode\":\"Esc123\",\"is_video\":false,\"edge_media_to_caption\":{\"edges\":[{\"node\":{\"text\":\"Caption with }\\\" inside\"}}]},\"display_url\":\"https://scontent.cdninstagram.com/v/escaped.jpg\"}}}}"});
+            </script></body></html>
+        """.trimIndent()
+        val escapedParsed = InstagramParsers.parseEmbedCaptionedHtml(escapedEmbedHtml, "Esc123")
+        assertEquals("https://scontent.cdninstagram.com/v/escaped.jpg", escapedParsed?.items?.single()?.url)
+    }
+
+    @Test
+    fun authorizedWebApiFallsBackToQueryEndpointAndIgnoresBogusPageAppId() {
+        val shortcode = "Dg2jcsluxzs"
+        val expectedId = InstagramParsers.shortcodeToMediaId(shortcode)!!
+        val server = MockWebServer()
+        server.start()
+        try {
+            val base = server.url("/").toString().trimEnd('/')
+            val apiAppIds = mutableListOf<String?>()
+            server.dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    val path = request.path.orEmpty()
+                    return when {
+                        path.startsWith("/p/$shortcode/") && !path.contains("__a=1") && !path.contains("embed") ->
+                            MockResponse().setBody("""<html><head><script>{"appId":"111111111111111"}</script></head><body></body></html>""")
+                        path == "/api/v1/media/$expectedId/info/" -> {
+                            apiAppIds.add(request.getHeader("X-IG-App-ID"))
+                            // Simulate HTML shell returned by /api/v1/media/info/
+                            MockResponse().setBody("<html><body><div>Polaris shell</div></body></html>")
+                        }
+                        path == "/p/$shortcode/?__a=1&__d=dis" -> {
+                            apiAppIds.add(request.getHeader("X-IG-App-ID"))
+                            MockResponse().setBody(
+                                """{"graphql":{"shortcode_media":{"__typename":"GraphImage","shortcode":"$shortcode","is_video":false,"display_url":"$base/fallback_photo.jpg"}}}""",
+                            )
+                        }
+                        else -> MockResponse().setBody("<html></html>")
+                    }
+                }
+            }
+            val resolver = InstagramNativeResolver(SafeHttpClient(allowLoopbackForTesting = true), base)
+            val result = resolver.resolve(
+                ResolutionRequest(
+                    url = "https://www.instagram.com/p/$shortcode/?dmpr=test",
+                    platform = "instagram",
+                    cookieHeader = "sessionid=valid; csrftoken=csrf_123",
+                ),
+            )
+            assertEquals("AuthorizedWebApiStrategy", result.strategyUsed)
+            assertEquals(MediaItemType.IMAGE, result.items.single().type)
+            assertEquals("$base/fallback_photo.jpg", result.items.single().url)
+            assertTrue(apiAppIds.all { it == INSTAGRAM_WEB_APP_ID })
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test
+    fun authenticatedPostDefersOgImageUntilApiAndEmbedFailAndNeverSavesReelOgImage() {
+        val server = MockWebServer()
+        server.start()
+        try {
+            val base = server.url("/").toString().trimEnd('/')
+            server.dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    val path = request.path.orEmpty()
+                    return when {
+                        path.startsWith("/p/Dg2jcsluxzs/") && !path.contains("embed") && !path.contains("__a=1") ->
+                            MockResponse().setBody(
+                                """<html><head><meta property="og:image" content="$base/og_photo.jpg" /></head><body></body></html>""",
+                            )
+                        path.startsWith("/reel/ReelCover1/") && !path.contains("embed") && !path.contains("__a=1") ->
+                            MockResponse().setBody(
+                                """<html><head><meta property="og:image" content="$base/reel_cover.jpg" /></head><body></body></html>""",
+                            )
+                        else -> MockResponse().setBody("<html><body><div>Shell</div></body></html>")
+                    }
+                }
+            }
+            val resolver = InstagramNativeResolver(SafeHttpClient(allowLoopbackForTesting = true), base)
+
+            val photoResult = resolver.resolve(
+                ResolutionRequest(
+                    url = "https://www.instagram.com/p/Dg2jcsluxzs/",
+                    platform = "instagram",
+                    cookieHeader = "sessionid=valid; csrftoken=csrf_123",
+                ),
+            )
+            assertEquals(MediaItemType.IMAGE, photoResult.items.single().type)
+            assertEquals("$base/og_photo.jpg", photoResult.items.single().url)
+
+            // Reel MUST NEVER fall back to og:image cover
+            try {
+                resolver.resolve(
+                    ResolutionRequest(
+                        url = "https://www.instagram.com/reel/ReelCover1/",
+                        platform = "instagram",
+                        cookieHeader = "sessionid=valid; csrftoken=csrf_123",
+                    ),
+                )
+                fail("Reel must not resolve cover og:image as photo")
+            } catch (e: ResolverException) {
+                assertEquals(DevwolfErrorCode.EXTRACTION_FAILED, e.errorCode)
+            }
+        } finally {
+            server.shutdown()
+        }
     }
 }

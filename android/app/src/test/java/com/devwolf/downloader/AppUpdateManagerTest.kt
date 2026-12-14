@@ -1,11 +1,13 @@
 package com.devwolf.downloader
 
 import com.devwolf.downloader.AppUpdateManager.AppVersion
+import com.devwolf.downloader.resolvers.HttpTextResponse
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -89,5 +91,97 @@ class AppUpdateManagerTest {
         )
         assertNotNull(AppUpdateManager.pickAssetForAbis(info.assets, emptyList()))
         assertNull(AppUpdateManager.pickAssetForAbis(emptyList(), listOf("arm64-v8a")))
+    }
+
+    @Test
+    fun requireVerifiedApkIsFailClosedOnUnknownOrMismatchedSignature() {
+        val unknownSignature = JSONObject()
+            .put("packageMatches", true)
+            .put("signatureKnown", false)
+            .put("signatureMatches", false)
+        assertThrows(IllegalStateException::class.java) {
+            AppUpdateManager.requireVerifiedApk(unknownSignature, forInstall = false)
+        }
+        assertThrows(IllegalStateException::class.java) {
+            AppUpdateManager.requireVerifiedApk(unknownSignature, forInstall = true)
+        }
+
+        val mismatchedSignature = JSONObject()
+            .put("packageMatches", true)
+            .put("signatureKnown", true)
+            .put("signatureMatches", false)
+        assertThrows(IllegalStateException::class.java) {
+            AppUpdateManager.requireVerifiedApk(mismatchedSignature, forInstall = false)
+        }
+        val installError = assertThrows(IllegalStateException::class.java) {
+            AppUpdateManager.requireVerifiedApk(mismatchedSignature, forInstall = true)
+        }
+        assertTrue(installError.message!!.contains("outra chave"))
+
+        val wrongPackage = JSONObject()
+            .put("packageMatches", false)
+            .put("signatureKnown", true)
+            .put("signatureMatches", true)
+        assertThrows(IllegalStateException::class.java) {
+            AppUpdateManager.requireVerifiedApk(wrongPackage, forInstall = false)
+        }
+
+        val valid = JSONObject()
+            .put("packageMatches", true)
+            .put("signatureKnown", true)
+            .put("signatureMatches", true)
+        AppUpdateManager.requireVerifiedApk(valid, forInstall = false)
+        AppUpdateManager.requireVerifiedApk(valid, forInstall = true)
+    }
+
+    private fun httpOk(url: String, body: String) = HttpTextResponse(
+        statusCode = 200,
+        finalUrl = url,
+        contentType = "application/json",
+        body = body,
+        headers = emptyMap(),
+        ttfbMs = 1L,
+        httpRequests = 1,
+    )
+
+    private fun httpStatus(url: String, status: Int) = HttpTextResponse(
+        statusCode = status,
+        finalUrl = url,
+        contentType = "application/json",
+        body = "{}",
+        headers = emptyMap(),
+        ttfbMs = 1L,
+        httpRequests = 1,
+    )
+
+    @Test
+    fun fetchReleasesForCheckUsesLatestEndpointForStableAndFallsBackOn404() {
+        val requestedUrls = mutableListOf<String>()
+        val stable = release("v3.1.0", pre = false)
+        val stableResult = AppUpdateManager.fetchReleasesForCheck(includePreReleases = false) { url ->
+            requestedUrls += url
+            httpOk(url, stable.toString())
+        }
+        assertEquals(listOf(AppUpdateManager.LATEST_RELEASE_API), requestedUrls)
+        assertEquals("v3.1.0", AppUpdateManager.pickLatestRelease(stableResult, includePreReleases = false)!!.tag)
+
+        // When /releases/latest returns 404 (e.g. only pre-releases published), falls back to RELEASES_API
+        requestedUrls.clear()
+        val fallbackList = JSONArray().put(release("v3.0.0-rc.15", pre = true)).put(release("v2.0.0", pre = false))
+        val fallbackResult = AppUpdateManager.fetchReleasesForCheck(includePreReleases = false) { url ->
+            requestedUrls += url
+            if (url == AppUpdateManager.LATEST_RELEASE_API) httpStatus(url, 404) else httpOk(url, fallbackList.toString())
+        }
+        assertEquals(listOf(AppUpdateManager.LATEST_RELEASE_API, AppUpdateManager.RELEASES_API), requestedUrls)
+        assertEquals("v2.0.0", AppUpdateManager.pickLatestRelease(fallbackResult, includePreReleases = false)!!.tag)
+
+        // When includePreReleases is true, queries RELEASES_API directly
+        requestedUrls.clear()
+        val preResult = AppUpdateManager.fetchReleasesForCheck(includePreReleases = true) { url ->
+            requestedUrls += url
+            httpOk(url, fallbackList.toString())
+        }
+        assertEquals(listOf(AppUpdateManager.RELEASES_API), requestedUrls)
+        assertEquals("v3.0.0-rc.15", AppUpdateManager.pickLatestRelease(preResult, includePreReleases = true)!!.tag)
     }
 }
