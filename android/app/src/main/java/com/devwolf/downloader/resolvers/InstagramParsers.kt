@@ -28,6 +28,31 @@ data class InstagramPageContext(
  */
 object InstagramParsers {
 
+    /** Structural signals only. No response values, URLs, identifiers or arbitrary keys are returned. */
+    internal fun describeResponseStructure(body: String): String {
+        val trimmed = body.trimStart()
+        val format = when {
+            trimmed.isEmpty() -> "empty"
+            trimmed.startsWith("{") -> "json_object"
+            trimmed.startsWith("[") -> "json_array"
+            trimmed.startsWith("<") -> "html"
+            else -> "other"
+        }
+        val fields = listOf(
+            "items", "image_versions2", "candidates", "carousel_media", "video_versions",
+            "display_url", "xig_polaris_media", "shortcode_media", "errors", "message",
+        )
+        val present = fields.filter { field ->
+            Regex("[\"']" + Regex.escape(field) + "[\"']\\s*:").containsMatchIn(body)
+        }
+        val htmlMarkers = if (format == "html") listOf(
+            "og_image" to Regex("<meta\\b[^>]*(?:property|name)\\s*=\\s*[\"']og:image[\"']", RegexOption.IGNORE_CASE),
+            "login_form" to Regex("<form\\b[^>]*login", RegexOption.IGNORE_CASE),
+            "json_script" to Regex("<script\\b[^>]*application/json", RegexOption.IGNORE_CASE),
+        ).filter { it.second.containsMatchIn(body) }.map { it.first } else emptyList()
+        return "format=$format; fields=${(present + htmlMarkers).joinToString(",").ifEmpty { "none" }}"
+    }
+
     fun parseEmbedCaptionedHtml(
         html: String,
         shortcode: String,

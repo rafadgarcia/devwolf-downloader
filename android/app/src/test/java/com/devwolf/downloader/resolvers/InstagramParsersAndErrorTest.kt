@@ -10,6 +10,16 @@ import org.junit.Test
 class InstagramParsersAndErrorTest {
 
     @Test
+    fun responseStructureReportsOnlyApprovedFieldNames() {
+        val body = """{"items":[{"image_versions2":{"candidates":[{"url":"https://private.example/secret?token=abc"}]}}, {"message":"private caption"}],"sessionid":"secret-cookie","private_field":"secret-value"}"""
+        val summary = InstagramParsers.describeResponseStructure(body)
+        assertEquals("format=json_object; fields=items,image_versions2,candidates,message", summary)
+        assertFalse(summary.contains("secret"))
+        assertFalse(summary.contains("private"))
+        assertFalse(summary.contains("https"))
+    }
+
+    @Test
     fun parsesInstagramReelFromXdtWebInfoSelectingHighestResolutionVideo() {
         val html = """
             <html><head><title>Instagram</title></head><body>

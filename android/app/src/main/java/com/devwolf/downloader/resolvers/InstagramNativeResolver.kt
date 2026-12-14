@@ -136,7 +136,8 @@ class InstagramNativeResolver(
                 } else {
                     errCode
                 }
-                lastTechnicalReason = "$strategyName: HTTP ${resp.statusCode}, no acceptable media parsed ($effectiveCode)"
+                val structure = InstagramParsers.describeResponseStructure(resp.body)
+                lastTechnicalReason = "$strategyName: HTTP ${resp.statusCode}, no acceptable media parsed ($effectiveCode); $structure"
                 attempts.add(StrategyAttemptMetric(strategyName, System.currentTimeMillis() - start, reqs, false, effectiveCode, lastTechnicalReason))
             } catch (e: ResolverException) {
                 if (e.errorCode == DevwolfErrorCode.CANCELLED ||
